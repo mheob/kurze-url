@@ -175,7 +175,7 @@ docs/planning/    # Architecture and design documents
 
 ## Documentation
 
-Start at [`docs/planning/00-index.md`](docs/planning/00-index.md) for a map of the design documents and the decision log. [`CLAUDE.md`](CLAUDE.md) holds the condensed conventions that apply across the whole repository.
+Start at [`docs/planning/00-index.md`](docs/planning/00-index.md) for a map of the design documents and the decision log. [`AGENTS.md`](AGENTS.md) holds the condensed conventions that apply across the whole repository.
 
 ## License
 

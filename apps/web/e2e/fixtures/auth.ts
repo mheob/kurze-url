@@ -38,7 +38,7 @@ import { requireE2eEnv } from './env';
  * failures, in particular) have already broken this suite for reasons that
  * have nothing to do with the app. A direct connection is also not a lesser
  * form of authorization than the API's own: there is no RLS anywhere in this
- * schema (CLAUDE.md's golden rule 4 — the Go API itself only ever connects
+ * schema (AGENTS.md's golden rule 4 — the Go API itself only ever connects
  * with a service-role-equivalent connection and enforces tenancy in Go, never
  * in Postgres), so this fixture's direct insert is exactly as authorized as
  * the API's own connection, it just skips the HTTP hop (of either PostgREST

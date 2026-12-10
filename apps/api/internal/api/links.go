@@ -44,7 +44,7 @@ type Link struct {
 	AnalyticsEnabled bool       `json:"analytics_enabled"`
 	// omitempty, not a bare tag: a bare tag's automatic nullability only
 	// covers Huma's TypeBoolean/TypeInteger/TypeNumber/TypeString scalars
-	// (CLAUDE.md, Huma nullability) and does not extend to this field on its
+	// (AGENTS.md, Huma nullability) and does not extend to this field on its
 	// own. uuid.UUID is itself a Huma scalar — nullable:"true" works on it
 	// without panicking, as UpdateLinkInput's own Body.FolderID below shows —
 	// but a read response omits an unset folder rather than sending null, so
@@ -57,7 +57,7 @@ type Link struct {
 	// Scan is an object, so it follows the Huma rule FolderID's comment above
 	// describes for a different reason: an omitempty pointer, which Huma
 	// publishes as optional and non-nullable, never a bare tag, which would
-	// publish a required property the handler answers with null (CLAUDE.md,
+	// publish a required property the handler answers with null (AGENTS.md,
 	// Huma nullability). Only getLink fills it; every other operation that
 	// answers with a Link leaves it out.
 	Scan *LinkScan `json:"scan,omitempty" doc:"The Safe Browsing verdict on the current destination. Only GET /v1/links/{link_id} carries it, and only once that destination has been checked."`

@@ -77,7 +77,7 @@ function liveRegionOf(control: HTMLElement): HTMLElement {
 
 describe(LinkForm, () => {
 	it('warns inline when 301 is chosen', async () => {
-		// CLAUDE.md requires this. A cached 301 stops clicks being counted and
+		// AGENTS.md requires this. A cached 301 stops clicks being counted and
 		// stops later destination changes taking effect for anyone who has
 		// visited once — breakage a user cannot diagnose and cannot undo.
 		renderForm({ onSubmit: vi.fn<(values: LinkFormValues) => void>() });

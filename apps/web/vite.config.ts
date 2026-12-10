@@ -84,7 +84,7 @@ const config = defineConfig({
 		// makes the Sentry plugin turn Nitro's server maps on and upload them
 		// unless a Nitro config sets `sourcemap`, so a routine, auto-merged
 		// Sentry minor would otherwise overturn the 2026-10-03 decision recorded
-		// in CLAUDE.md. That pull request's release is when to revisit it.
+		// in AGENTS.md. That pull request's release is when to revisit it.
 		//
 		// `publicAssets` makes `/assets` a public-asset base that does not fall
 		// through, which is how Nitro tells a served chunk from a missing one.

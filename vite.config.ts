@@ -243,7 +243,7 @@ export default defineConfig({
 					// Each already sits in the single function that owns that variable and
 					// validates it there: `createSupabase` throws when either value is
 					// missing, `apiBaseUrl` falls back to the related-project lookup, and
-					// CLAUDE.md documents the `API_HOST` pin at exactly that call site.
+					// AGENTS.md documents the `API_HOST` pin at exactly that call site.
 					// Moving four reads behind a module would relocate them without
 					// centralising a decision. Revisit if the count grows.
 					'node/no-process-env': 'off',

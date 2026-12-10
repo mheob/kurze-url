@@ -150,7 +150,7 @@ export const tagsQueryOptions = (teamId: string) =>
  * options is still a usable link form, unlike one with no domains or no link
  * at all. Every failure is swallowed and logged, the same fallback
  * `prefetchFolders` uses and for the same reason: Vercel Pro retains runtime
- * logs for a day (CLAUDE.md), so this is not the failure's durable record —
+ * logs for a day (AGENTS.md), so this is not the failure's durable record —
  * and it never reaches Sentry either, since a bare `console.error` is not
  * routed through `lib/observability`'s own `reportUnexpected` — but a day is
  * still enough for "the tag picker quietly offers nothing" to turn from a
