@@ -5,7 +5,7 @@
 # invitations fail closed, and /health/deep stays 200 by design — so the
 # uptime monitor never notices. The rate limits cannot prevent it either: each
 # caps one subject in one window, and a monthly quota is spent by subjects
-# they never compare (see CLAUDE.md, "Every rate limit caps one subject in one
+# they never compare (see AGENTS.md, "Every rate limit caps one subject in one
 # window").
 #
 # So this watches the quota itself. Every six hours it reads the month's

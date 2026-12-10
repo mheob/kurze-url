@@ -212,7 +212,7 @@ func (d Deps) linkPasswordReadError(err error, linkID uuid.UUID) error {
 
 // passwordRejected turns a policy sentinel into the 422 the frontend reads.
 // The reason travels in ErrorDetail.Value keyed by the field, the convention
-// deleteDomain established and CLAUDE.md records: the prose below stays free
+// deleteDomain established and AGENTS.md records: the prose below stays free
 // to reword, and apps/web keys its message off the token instead. The token is
 // the sentinel's own Error() string — see policy_test.go, which pins that.
 func passwordRejected(err error) error {

@@ -2,7 +2,7 @@
 
 Status as of **2026-09-01**: initial planning pass complete. All nine documents in this folder are consistent with each other; cross-references between them are current.
 
-The condensed, agent-facing version of everything below lives in the code repo's `CLAUDE.md`. This index is the human-facing map.
+The condensed, agent-facing version of everything below lives in the code repo's `AGENTS.md`. This index is the human-facing map.
 
 ## What the project is
 
@@ -38,12 +38,12 @@ Findings from research that actually changed a decision, rather than just confir
 - **RLS is deliberately off**: a service-role connection bypasses it anyway, so authorization lives in the Go backend where it can actually be enforced.
 - **The Supabase free tier has no backups at all**, which was an open item from the first planning pass until 2026-09-07. It is now closed: a nightly `age`-encrypted dump runs from a separate private repository, and the restore procedure in `docs/restore.md` was proved by running it rather than by writing it down.
 - **Rate-limit values were settled on 2026-09-08 by deciding what the limiters are for**, rather than by picking numbers. Each one caps a single subject inside a single window, which stops one runaway client and cannot bound a shared free-tier quota — so the redirect limit is set for what NAT'd traffic needs and explicitly does not defend Upstash's monthly command budget, which moves to monitoring. The one quota that could not be left to monitoring got a second, instance-wide limit: invitations are capped globally over a rolling 30 days, because sign-in is a magic link with no password fallback and running Resend's quota dry would lock every Verein out at once. Per-limit reasoning lives in `apps/api/.env.example`.
-- **The shared instance stays invitation-only** (decided 2026-09-08). The deciding argument is not abuse in general but the shape of it here: `go.kurze-url.app` is one shared slug namespace, and a domain's reputation cannot be divided between its tenants — a single spammer who self-registers gets the hostname blocklisted and every Verein's links stop working at once. Open self-service would hand that risk to Vereine who have no way to influence it. Two gates enforce the decision, `shouldCreateUser: false` on sign-in and `MAINTAINER_USER_IDS` on team creation; see `CLAUDE.md`. Revisit when Vereine start arriving that the maintainer does not already know, or when the legal texts are written and the instance goes public.
+- **The shared instance stays invitation-only** (decided 2026-09-08). The deciding argument is not abuse in general but the shape of it here: `go.kurze-url.app` is one shared slug namespace, and a domain's reputation cannot be divided between its tenants — a single spammer who self-registers gets the hostname blocklisted and every Verein's links stop working at once. Open self-service would hand that risk to Vereine who have no way to influence it. Two gates enforce the decision, `shouldCreateUser: false` on sign-in and `MAINTAINER_USER_IDS` on team creation; see `AGENTS.md`. Revisit when Vereine start arriving that the maintainer does not already know, or when the legal texts are written and the instance goes public.
 - **Supabase's OAuth server matches a redirect URI exactly, port included**, so the CLI's loopback login uses three fixed, registered ports rather than an ephemeral one (measured 2026-10-23).
 
 ## What is not settled
 
-Carried into implementation as explicit open items — all also listed in `CLAUDE.md`:
+Carried into implementation as explicit open items — all also listed in `AGENTS.md`:
 
 1. `audit_log.action` taxonomy.
 2. Alert notification channel (email vs. webhook), and with it the Redis command budget the redirect rate limit provably cannot defend.
@@ -53,4 +53,4 @@ Carried into implementation as explicit open items — all also listed in `CLAUD
 
 ## Next step
 
-Implementation in Claude Code, starting from `CLAUDE.md` in the code repo. Suggested order is in that file — in short: schema and migrations first, then the redirect path (the architectural spine), then CRUD, then the frontend.
+Implementation in Claude Code, starting from `AGENTS.md` in the code repo. Suggested order is in that file — in short: schema and migrations first, then the redirect path (the architectural spine), then CRUD, then the frontend.

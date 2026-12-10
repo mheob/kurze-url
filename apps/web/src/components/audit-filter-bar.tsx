@@ -35,7 +35,7 @@ const entityLabelKeys: Record<AuditEntityType, string> = {
 
 /**
  * Applies one changed field on top of the current filters, always resetting
- * `page` to `1` — every control shares this rule, per CLAUDE.md: a filtered
+ * `page` to `1` — every control shares this rule, per AGENTS.md: a filtered
  * view still showing a page number from the unfiltered result is a reader
  * looking at an empty page for no visible reason. `patch`'s three fields are
  * each `undefined` to mean "remove this filter", never an empty string —

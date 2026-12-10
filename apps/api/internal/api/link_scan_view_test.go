@@ -177,7 +177,7 @@ func TestListLinksNeverCarriesTheScan(t *testing.T) {
 }
 
 // The generated document, not the Go: packages/api-client is generated from
-// it, and CLAUDE.md's Huma nullability entry is about exactly the case where
+// it, and AGENTS.md's Huma nullability entry is about exactly the case where
 // the two disagree. A bare tag on an object pointer would publish a required
 // property that arrives as null.
 func TestLinkSchemaPublishesTheScanAsAnOptionalObjectAndStateAsAnEnum(t *testing.T) {

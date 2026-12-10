@@ -500,7 +500,7 @@ func TestLinkStatsRecordedRangeStartsAtTheFloor(t *testing.T) {
 // TestRecordedRangeUsesTheWindowsOwnFloor holds the endpoint's two floors
 // together. `statsWindow` clamps a requested window up to the retention floor
 // and `GetLinkRecordedRange` filters by it; the two deriving that day
-// separately is the drift CLAUDE.md's retention note warns about, and here it
+// separately is the drift AGENTS.md's retention note warns about, and here it
 // would surface as a range the endpoint advertises and then refuses to serve.
 // A request reaching further back than retention allows must come back with a
 // window that starts exactly where the oldest reportable row can sit.

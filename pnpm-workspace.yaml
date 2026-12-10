@@ -130,7 +130,7 @@ catalog:
 
 # The `typescript6` catalog is used by `packages/api-client` alone: its generator,
 # `@hey-api/openapi-ts`, crashes on the TypeScript 7 that the default catalog carries
-# (CLAUDE.md). Renovate caps this entry below 7 (.github/renovate.json).
+# (AGENTS.md). Renovate caps this entry below 7 (.github/renovate.json).
 catalogs:
   typescript6:
     typescript: ^6.0.3

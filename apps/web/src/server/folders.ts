@@ -110,7 +110,7 @@ export const foldersQueryOptions = (teamId: string) =>
  * link form with no folder options is still a usable link form, unlike one
  * with no domains or no link at all. Every failure is swallowed and logged,
  * the same fallback `loadVerifiedDomains` uses and for the same reason:
- * Vercel Pro retains runtime logs for a day (CLAUDE.md), so this is not this
+ * Vercel Pro retains runtime logs for a day (AGENTS.md), so this is not this
  * failure's durable record — and it never reaches Sentry either, since a
  * bare `console.error` is not routed through `lib/observability`'s own
  * `reportUnexpected` — but a day is still enough for "the folder select

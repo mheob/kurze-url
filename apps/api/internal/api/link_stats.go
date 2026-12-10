@@ -46,7 +46,7 @@ var errFromAfterTo = errors.New("from is later than to")
 // retentionFloor is the oldest day this endpoint will serve, and the only
 // place that day is computed. statsWindow clamps the requested window up to it
 // and GetLinkRecordedRange filters by it; two derivations of one boundary is
-// the drift CLAUDE.md's retention note exists to prevent, and here it would
+// the drift AGENTS.md's retention note exists to prevent, and here it would
 // show as a reported range the endpoint refuses to serve. retentionCutoff in
 // retention.go delegates to this function for the same reason.
 func retentionFloor(now time.Time) time.Time {

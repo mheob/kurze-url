@@ -34,7 +34,7 @@ const defaultValues: LinkFormValues = {
  * without a fallback it would silently vanish instead of surfacing. See the
  * generic alert rendered below for those.
  */
-/** The redirect status code CLAUDE.md's "301 vs 302" note warns about: cached by browsers, so clicks go uncounted and destination changes stop taking effect. */
+/** The redirect status code AGENTS.md's "301 vs 302" note warns about: cached by browsers, so clicks go uncounted and destination changes stop taking effect. */
 const REDIRECT_PERMANENT = 301;
 
 const KNOWN_FIELD_NAMES: ReadonlySet<string> = new Set([
@@ -171,7 +171,7 @@ export interface LinkFormValues {
  * itself from an existing `Link` instead of starting blank.
  *
  * Uses `@tanstack/react-form`'s `useForm`/`form.Field`, not the plain
- * `useState` the plan's own sample code showed: CLAUDE.md and this task's own
+ * `useState` the plan's own sample code showed: AGENTS.md and this task's own
  * "Validation stays thin" instruction are explicit that TanStack Form covers
  * required-field/shape checks only, and that a zod schema mirroring the API's
  * rules must not be added — `internal/destination`'s SSRF and DNS-rebinding
@@ -403,7 +403,7 @@ export function LinkForm({
 									{errorMessage === undefined ? null : (
 										<FieldError id={errorId}>{errorMessage}</FieldError>
 									)}
-									{/* CLAUDE.md requires this. A cached 301 stops clicks being counted
+									{/* AGENTS.md requires this. A cached 301 stops clicks being counted
 								    and stops later destination changes taking effect for anyone who
 								    has already visited — breakage a volunteer cannot diagnose and
 								    cannot undo. It belongs next to the choice, not in a tooltip. */}

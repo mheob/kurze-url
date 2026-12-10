@@ -204,7 +204,7 @@ function toFormValues(link: Link): LinkFormValues {
  * @param initial.tagIds - The link's tag ids — `(link.tags ?? []).map((tag) => tag.id)`.
  * @returns The API request body, with empty optional fields mapped to `undefined`.
  */
-/** The two redirect status codes a link can use; see CLAUDE.md's "301 vs 302" note for why 302 is the default. */
+/** The two redirect status codes a link can use; see AGENTS.md's "301 vs 302" note for why 302 is the default. */
 const REDIRECT_PERMANENT = 301;
 const REDIRECT_TEMPORARY = 302;
 

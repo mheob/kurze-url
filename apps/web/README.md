@@ -1,6 +1,6 @@
 # @kurze-url/web
 
-The public-facing frontend of kurze.url — a shared URL shortener for German Vereine. TanStack Start (React), server-rendered, i18n and theme-aware from the first paint. See the repo root's `CLAUDE.md` and `docs/planning/` for the project's full scope; this file only covers what lives in `apps/web`.
+The public-facing frontend of kurze.url — a shared URL shortener for German Vereine. TanStack Start (React), server-rendered, i18n and theme-aware from the first paint. See the repo root's `AGENTS.md` and `docs/planning/` for the project's full scope; this file only covers what lives in `apps/web`.
 
 ## Getting started
 
@@ -20,9 +20,9 @@ Other scripts (run from `apps/web`, or via `pnpm --filter @kurze-url/web <script
 | `test:watch` | `test`, in watch mode |
 | `storybook` / `build-storybook` | Storybook dev server (port 6006) / static build |
 
-`src/routeTree.gen.ts` has no script of its own. TanStack Start's Vite plugin regenerates it during `dev` and `build`, and that is the only generator that also writes the file's `declare module '@tanstack/react-start'` block — TanStack Router's own CLI (`tsr generate`) drops it silently, with nothing failing to say so. See the root `CLAUDE.md`.
+`src/routeTree.gen.ts` has no script of its own. TanStack Start's Vite plugin regenerates it during `dev` and `build`, and that is the only generator that also writes the file's `declare module '@tanstack/react-start'` block — TanStack Router's own CLI (`tsr generate`) drops it silently, with nothing failing to say so. See the root `AGENTS.md`.
 
-The root also has `pnpm format`, `pnpm lint`, `pnpm typecheck`, all of which cover this package. `format` and `lint` run `vp fmt` and `vp lint` — oxfmt and oxlint through Vite+, not Prettier/ESLint, configured once in the root `vite.config.ts` (see the root `CLAUDE.md`) — and `typecheck` is `tsc --noEmit`. Playwright is invoked directly, not through a package.json script: `pnpm --filter @kurze-url/web exec playwright test`.
+The root also has `pnpm format`, `pnpm lint`, `pnpm typecheck`, all of which cover this package. `format` and `lint` run `vp fmt` and `vp lint` — oxfmt and oxlint through Vite+, not Prettier/ESLint, configured once in the root `vite.config.ts` (see the root `AGENTS.md`) — and `typecheck` is `tsc --noEmit`. Playwright is invoked directly, not through a package.json script: `pnpm --filter @kurze-url/web exec playwright test`.
 
 ## Architecture
 

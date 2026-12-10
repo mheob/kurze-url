@@ -183,7 +183,7 @@ describe(DomainList, () => {
 	});
 
 	it('names each pending domain hostname in its DNS heading', () => {
-		// A team onboarding several domains at once (CLAUDE.md: "one person
+		// A team onboarding several domains at once (AGENTS.md: "one person
 		// legitimately onboards several domains at once") sees two otherwise
 		// identical "Create these two DNS records" blocks — a screen-reader
 		// user navigating by heading list cannot tell them apart unless the

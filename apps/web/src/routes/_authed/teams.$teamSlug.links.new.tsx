@@ -132,7 +132,7 @@ export const Route = createFileRoute('/_authed/teams/$teamSlug/links/new')({
  * @param values - The form's values, as `LinkForm` hands them back.
  * @returns The API request body, with empty optional fields mapped to `undefined`.
  */
-/** The two redirect status codes a link can use; see CLAUDE.md's "301 vs 302" note for why 302 is the default. */
+/** The two redirect status codes a link can use; see AGENTS.md's "301 vs 302" note for why 302 is the default. */
 const REDIRECT_PERMANENT = 301;
 const REDIRECT_TEMPORARY = 302;
 
