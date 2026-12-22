@@ -7,7 +7,7 @@ This file is the short, load-bearing version. The reasoning lives in `docs/plann
 ## Golden rules
 
 1. **The tenant is called `team`** in every identifier — tables, columns, Go types, API paths, TS types. "Verein" appears only in user-facing German copy. Never `verein_id`.
-2. **The redirect path is the hot path.** `GET /<slug>` never waits on anything optional; click recording is async. Two bounded exceptions, both on an already unusual request: a `flagged` link with no Safe Browsing confirmation younger than thirty minutes waits up to 2 s for Google, and a request that logged an error waits up to 2 s for Sentry. An `active` link never waits on anything new.
+2. **The redirect path is the hot path.** `GET /<slug>` never waits on anything optional; click recording is async. Two bounded exceptions, both on an already unusual request: a `flagged` link with no Safe Browsing confirmation younger than thirty minutes waits up to 2 s for Google, and a request that logged an error waits up to 2 s for Sentry. An `active` link never waits for Safe Browsing.
 3. **Security is MVP scope, not "later"**: HTTPS-only scheme allowlist, SSRF protection with DNS-rebinding re-checks at fetch time, rate limiting, async Safe Browsing scanning, Argon2id link passwords.
 4. **There is no RLS.** The service-role connection bypasses Postgres tenancy. Every query path filters by `team_id` and checks `team_member.role` in Go; a query without a tenancy filter is a data-leak bug.
 5. **Never store a full IP address.** Unique visitors come from a daily-rotating salted hash of IP+UA, deduplicated in Redis; Postgres only receives aggregate counts, never the hash or a raw click row. Never log a link password or its hash.
