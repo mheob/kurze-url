@@ -1,12 +1,9 @@
 # Git hooks, managed by lefthook.
 #
-# IMPORTANT — this repository is driven with GitButler, and `but commit`
-# bypasses git hooks entirely (verified: a commit whose subject violated
-# Conventional Commits was accepted without complaint, and the CLI exposes no
-# flag to change it). So `pre-commit` and `commit-msg` below only fire for
-# plain `git commit` or a manual `lefthook run`. The checks that must not be
-# skippable therefore also live in `pre-push`, which `but push` does honour —
-# it has a `--no-hooks` escape hatch, which is the tell.
+# This repository is driven with GitButler. `but commit` runs `pre-commit` and
+# `commit-msg` for changes from the main worktree, but not for changes from a
+# linked worktree (`but commit --help`, 0.23.7). The checks that must not be
+# skippable therefore also live in `pre-push`, which `but push` honours.
 #
 # CI remains the real gate. These hooks exist to make a red pipeline rare, not
 # to be the only thing standing between a mistake and main.
@@ -54,14 +51,14 @@ commit-msg:
           exit 1
         fi
 
-# The hook that actually runs in the GitButler workflow. Everything here is
+# The hook that also covers commits from linked worktrees. Everything here is
 # cheap enough to sit in front of a push; `go test` stays in CI because it
 # needs Postgres and Redis containers.
 pre-push:
   parallel: true
   jobs:
     # Mirrors .github/workflows/commit-lint.yml, checked here because
-    # commit-msg never fires for `but commit`.
+    # commit-msg does not fire for `but commit` from a linked worktree.
     - name: conventional commits
       run: |
         pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .+'
