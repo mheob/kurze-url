@@ -113,12 +113,19 @@ Für die Einordnung wichtig:
 
 Geprüft wird beim Anlegen, beim Ändern der Zieladresse und danach etwa täglich, bei gesperrten Links alle 30 Minuten. Bei einem bereits als gefährlich markierten Link kann auch ein Besuch eine erneute Prüfung auslösen; Google erhält dabei ebenfalls nur die Präfixe.
 
+**Geplante Erweiterung** ([Pull Request 241](https://github.com/mheob/kurze-url/pull/241), am 31.12.2026 noch nicht aktiv): Der Server des Betreibers ruft bei jeder dieser Prüfungen zusätzlich die Zieladresse selbst auf und folgt ihren Weiterleitungen, höchstens zehn. So fallen auch gefährliche Seiten hinter einem weiteren Kurzlink auf.
+
+- Der Betreiber der Zielseite, und jeder Weiterleitung danach, sieht die vollständige aufgerufene Adresse, die IP-Adresse des Servers, den Zeitpunkt und die Kennung `KurzeUrlBot/1.0`. Angaben über Besucher erhält er nicht.
+- Der Server wertet nur Statuscode und Weiterleitungsziel aus. Den Inhalt der Seite liest und speichert er nicht.
+- Google erhält dann auch die Hash-Präfixe der Weiterleitungsziele, weiterhin nie eine Adresse.
+
 **Zu klären:**
 
 1. Sind diese Präfixe personenbezogene Daten, für Google oder für den Betreiber? Viele Adressen teilen sich dasselbe Präfix; mehrere Präfixe zusammen können eine bereits bekannte Adresse aber wiedererkennbar machen.
 2. Ändert sich die Antwort, wenn die Zieladresse selbst einen Namen enthält?
 3. Ist Google hier Auftragsverarbeiter, eigener Verantwortlicher oder keines von beiden?
 4. Welche Formulierung empfehlen Sie für die Datenschutzerklärung?
+5. Zur geplanten Erweiterung: Ist der regelmäßige Aufruf fremder Zielseiten zulässig, und müssen Datenschutzerklärung und AVV ihn nennen? Was gilt, wenn die Zieladresse einen Namen oder einen persönlichen Zugangscode enthält?
 
 **Folge für das Projekt:** Die Antwort entscheidet, wie die Datenschutzerklärung die Prüfung beschreibt und ob Google im AVV als Unterauftragnehmer steht.
 
