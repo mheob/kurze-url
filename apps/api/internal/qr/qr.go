@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	goqr "github.com/piglig/go-qr"
+	goqr "github.com/piglig/go-qr/v2"
 )
 
 // The size bounds are a memory limit, not a style rule. At 10000 pixels the
@@ -26,7 +26,13 @@ const QuietZoneModules = 4
 
 // errorCorrection is fixed for the same reason. It comes back configurable
 // with the logo, which is what makes the budget worth spending.
-const errorCorrection = goqr.Medium
+const errorCorrection = goqr.ECCMedium
+
+// svgScale is the side of one module in SVG user units, and so the nominal size
+// of the document: 370 pixels for a short URL. A vector scales freely, but at
+// one unit per module it would open and paste as a stamp a few dozen pixels
+// wide.
+const svgScale = 10
 
 // Format is the wire value of the format query parameter.
 type Format string
@@ -77,10 +83,9 @@ type Options struct {
 
 // Render encodes content as a QR code and returns the image bytes.
 //
-// It renders through go-qr's in-memory ToPNGBytes/ToSVGBytes, never its
-// file-writing PNG/SVG pair: a Vercel function's filesystem is read-only
-// outside /tmp, so a file round trip would be a bug that only appears in
-// production.
+// It encodes with EncodeBytes, not Encode: Encode mixes segment modes to save
+// bits, which gives some URLs a different matrix from the one earlier downloads
+// of the same link carry.
 //
 // Contrast is enforced here rather than left to the caller, so there is one
 // enforcement point and no way to render a pair a camera cannot read by
@@ -93,32 +98,31 @@ func Render(content string, opts Options) ([]byte, error) {
 		return nil, err
 	}
 
-	code, err := goqr.EncodeText(content, errorCorrection)
+	code, err := goqr.EncodeBytes([]byte(content), goqr.WithECC(errorCorrection))
 	if err != nil {
 		return nil, fmt.Errorf("qr: encode: %w", err)
 	}
 
-	colours := []goqr.Option{
-		goqr.WithDark(opts.Foreground),
-		goqr.WithLight(opts.Background),
+	scale := svgScale
+	if opts.Format == FormatPNG {
+		scale = scaleFor(code, opts.Size)
+	}
+	render := []goqr.RenderOption{
+		goqr.WithScale(scale),
+		goqr.WithQuietZone(QuietZoneModules),
+		goqr.WithForeground(opts.Foreground),
+		goqr.WithBackground(opts.Background),
 	}
 
 	if opts.Format == FormatSVG {
-		// Scale 1, not the PNG scale. go-qr measures the SVG border in user
-		// units and does NOT multiply it by the scale (`dim = size*scale +
-		// border*2`), while the PNG border is in modules (`(size + border*2)
-		// * scale`). At any scale above 1 the SVG's quiet zone would shrink
-		// below the four modules the standard asks for. At scale 1 one user
-		// unit is one module, which is what a vector wants anyway.
-		svg, err := code.ToSVGBytes(goqr.NewQrCodeImgConfig(1, QuietZoneModules, colours...))
+		svg, err := code.SVG(render...)
 		if err != nil {
 			return nil, fmt.Errorf("qr: render svg: %w", err)
 		}
 		return svg, nil
 	}
 
-	raster, err := code.ToPNGBytes(
-		goqr.NewQrCodeImgConfig(scaleFor(code, opts.Size), QuietZoneModules, colours...))
+	raster, err := code.PNG(render...)
 	if err != nil {
 		return nil, fmt.Errorf("qr: render png: %w", err)
 	}
@@ -138,7 +142,7 @@ func Render(content string, opts Options) ([]byte, error) {
 // more modules than the requested pixels. One pixel per module is returned
 // rather than an error, for the same reason — and scale 0 would be refused by
 // go-qr's own config validation anyway.
-func scaleFor(code *goqr.QrCode, size int) int {
+func scaleFor(code *goqr.Code, size int) int {
 	if size <= 0 {
 		size = DefaultSize
 	}

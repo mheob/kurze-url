@@ -8,9 +8,9 @@ import { LinkQRCard, type LinkQRCardProps } from './link-qr-card';
 
 /** The exact shape `apps/api/internal/qr` emits — see `qr-svg.test.ts`, which uses the same fixture. */
 const svg = [
-	'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 37 37" stroke="none">',
-	'\t<rect width="37" height="37" fill="#FFFFFF"/>',
-	'\t<path d="M4,4h1v1h-1z" fill="#000000"/>',
+	'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="370" height="370" viewBox="0 0 370 370" stroke="none">',
+	'\t<rect width="370" height="370" fill="#FFFFFF"/>',
+	'\t<path d="M40,40H50V50H40L40,40" fill="#000000" fill-rule="evenodd"/>',
 	'</svg>',
 ].join('\n');
 

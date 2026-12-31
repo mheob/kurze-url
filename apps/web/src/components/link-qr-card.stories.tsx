@@ -5,9 +5,9 @@ import { LinkQRCard } from './link-qr-card';
 
 /** Mirrors `link-qr-card.test.tsx`'s own fixture. */
 const svg = [
-	'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 37 37" stroke="none">',
-	'\t<rect width="37" height="37" fill="#FFFFFF"/>',
-	'\t<path d="M4,4h1v1h-1z M6,4h1v1h-1z M8,4h1v1h-1z" fill="#000000"/>',
+	'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="370" height="370" viewBox="0 0 370 370" stroke="none">',
+	'\t<rect width="370" height="370" fill="#FFFFFF"/>',
+	'\t<path d="M40,40H50V50H40L40,40M60,40H70V50H60L60,40M80,40H90V50H80L80,40" fill="#000000" fill-rule="evenodd"/>',
 	'</svg>',
 ].join('\n');
 

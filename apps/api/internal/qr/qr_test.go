@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"image/color"
 	"image/png"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
 
-	goqr "github.com/piglig/go-qr"
+	goqr "github.com/piglig/go-qr/v2"
 	"github.com/stretchr/testify/require"
 
 	"github.com/mheob/kurze-url/apps/api/internal/qr"
@@ -22,7 +23,7 @@ const shortURL = "https://go.kurze-url.app/sommerfest?qr=1"
 // fixture URL changes by one character.
 func modulesWide(t *testing.T, content string) int {
 	t.Helper()
-	code, err := goqr.EncodeText(content, goqr.Medium)
+	code, err := goqr.EncodeBytes([]byte(content))
 	require.NoError(t, err)
 	return code.Size() + 2*qr.QuietZoneModules
 }
@@ -44,7 +45,7 @@ func TestRenderPNGDecodesBackToTheShortURL(t *testing.T) {
 
 	decoded, err := goqr.Decode(img)
 	require.NoError(t, err)
-	require.Equal(t, shortURL, decoded)
+	require.Equal(t, shortURL, decoded.Text)
 }
 
 // TestRenderPNGDecodesInTheVereinsColours proves the colour options reach the
@@ -66,7 +67,7 @@ func TestRenderPNGDecodesInTheVereinsColours(t *testing.T) {
 
 	decoded, err := goqr.Decode(img)
 	require.NoError(t, err)
-	require.Equal(t, shortURL, decoded)
+	require.Equal(t, shortURL, decoded.Text)
 }
 
 // TestRenderPNGFitsInsideTheRequestedSize pins the ceiling semantics: go-qr
@@ -127,22 +128,12 @@ func TestRenderDefaultsToFiveHundredAndTwelve(t *testing.T) {
 // TestRenderSVGKeepsTheQuietZoneAndTheMatrix is the SVG counterpart of the
 // decode test. The standard library has no SVG rasteriser, so the document
 // cannot be handed back to goqr.Decode; what it CAN be checked against is the
-// matrix both renderers share. The viewBox pins the four-module quiet zone —
-// go-qr measures the SVG border in user units rather than modules, so a scale
-// above 1 would silently shrink it — and one 'M' per dark module pins that
-// the path carries the same matrix the PNG does.
+// matrix both renderers share. The viewBox pins the four-module quiet zone, and
+// sampling the path at the centre of every module pins that it draws the same
+// matrix the PNG does.
 func TestRenderSVGKeepsTheQuietZoneAndTheMatrix(t *testing.T) {
-	code, err := goqr.EncodeText(shortURL, goqr.Medium)
+	code, err := goqr.EncodeBytes([]byte(shortURL))
 	require.NoError(t, err)
-
-	dark := 0
-	for y := range code.Size() {
-		for x := range code.Size() {
-			if code.Module(x, y) {
-				dark++
-			}
-		}
-	}
 
 	data, err := qr.Render(shortURL, qr.Options{
 		Format:     qr.FormatSVG,
@@ -152,10 +143,76 @@ func TestRenderSVGKeepsTheQuietZoneAndTheMatrix(t *testing.T) {
 	require.NoError(t, err)
 
 	svg := string(data)
-	dim := strconv.Itoa(code.Size() + 2*qr.QuietZoneModules)
-	require.Contains(t, svg, `viewBox="0 0 `+dim+" "+dim+`"`)
-	require.Equal(t, dark, strings.Count(svg, "M"), "one subpath per dark module")
+	const unitsPerModule = 10
+	modules := code.Size() + 2*qr.QuietZoneModules
+	dim := strconv.Itoa(modules * unitsPerModule)
+	require.Contains(t, svg, `width="`+dim+`" height="`+dim+`" viewBox="0 0 `+dim+" "+dim+`"`)
 	require.Contains(t, strings.ToLower(svg), "#003366", "the foreground must reach the path")
+
+	outlines := pathOutlines(t, svg)
+	for y := range modules {
+		for x := range modules {
+			centre := func(i int) float64 { return (float64(i) + 0.5) * unitsPerModule }
+			require.Equal(t,
+				code.Module(x-qr.QuietZoneModules, y-qr.QuietZoneModules),
+				insideEvenOdd(outlines, centre(x), centre(y)),
+				"module %d,%d", x, y)
+		}
+	}
+}
+
+type point struct{ x, y float64 }
+
+// pathOutlines reads the single path of a rendered SVG. go-qr writes absolute
+// M, L, H and V commands, and every M starts a new outline; anything else fails
+// the test.
+func pathOutlines(t *testing.T, svg string) [][]point {
+	t.Helper()
+	match := regexp.MustCompile(` d="([^"]*)"`).FindStringSubmatch(svg)
+	require.NotNil(t, match, "no path in %s", svg)
+	require.Contains(t, svg, `fill-rule="evenodd"`)
+
+	var outlines [][]point
+	var at point
+	number := func(s string) float64 {
+		v, err := strconv.ParseFloat(s, 64)
+		require.NoError(t, err)
+		return v
+	}
+	for _, command := range regexp.MustCompile(`[A-Za-z][^A-Za-z]*`).FindAllString(match[1], -1) {
+		args := strings.FieldsFunc(command[1:], func(r rune) bool { return r == ',' || r == ' ' })
+		switch command[0] {
+		case 'M':
+			at = point{number(args[0]), number(args[1])}
+			outlines = append(outlines, nil)
+		case 'L':
+			at = point{number(args[0]), number(args[1])}
+		case 'H':
+			at.x = number(args[0])
+		case 'V':
+			at.y = number(args[0])
+		default:
+			t.Fatalf("unexpected path command %q", command)
+		}
+		require.NotEmpty(t, outlines, "the path must start with M")
+		outlines[len(outlines)-1] = append(outlines[len(outlines)-1], at)
+	}
+	return outlines
+}
+
+// insideEvenOdd is the evenodd fill rule: a point is filled when a ray from it
+// crosses the outlines an odd number of times.
+func insideEvenOdd(outlines [][]point, x, y float64) bool {
+	inside := false
+	for _, outline := range outlines {
+		for i, a := range outline {
+			b := outline[(i+1)%len(outline)]
+			if (a.y > y) != (b.y > y) && x < a.x+(y-a.y)*(b.x-a.x)/(b.y-a.y) {
+				inside = !inside
+			}
+		}
+	}
+	return inside
 }
 
 // TestRenderSVGIgnoresSize pins that a vector carries no pixel size: the

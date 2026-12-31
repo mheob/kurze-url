@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { qrSvgDataUrl, restyleQrSvg } from './qr-svg';
 
-/** The exact shape `apps/api/internal/qr` emits: one background `<rect>`, one `<path>` of per-module subpaths, a viewBox and no width/height. */
+/** The exact shape `apps/api/internal/qr` emits: one background `<rect>`, one evenodd `<path>` of region outlines, a viewBox and a matching width/height. */
 const svg = [
-	'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 37 37" stroke="none">',
-	'\t<rect width="37" height="37" fill="#FFFFFF"/>',
-	'\t<path d="M4,4h1v1h-1z M6,4h1v1h-1z" fill="#000000"/>',
+	'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="370" height="370" viewBox="0 0 370 370" stroke="none">',
+	'\t<rect width="370" height="370" fill="#FFFFFF"/>',
+	'\t<path d="M40,40H50V50H40L40,40M60,40H70V50H60L60,40" fill="#000000" fill-rule="evenodd"/>',
 	'</svg>',
 	'',
 ].join('\n');
@@ -24,14 +24,14 @@ describe(restyleQrSvg, () => {
 
 		expect(restyled).toContain('#003366');
 		expect(restyled).toContain('#fffff5');
-		expect(restyled).toContain('M4,4h1v1h-1z M6,4h1v1h-1z');
+		expect(restyled).toContain('M40,40H50V50H40L40,40M60,40H70V50H60L60,40');
 		expect(restyled).not.toContain('#000000');
 		expect(restyled).not.toContain('#FFFFFF');
 	});
 
 	it('keeps the viewBox, so the code still scales to whatever box it is put in', () => {
 		expect(restyleQrSvg(svg, { background: '#ffffff', foreground: '#000000' })).toContain(
-			'viewBox="0 0 37 37"',
+			'viewBox="0 0 370 370"',
 		);
 	});
 
