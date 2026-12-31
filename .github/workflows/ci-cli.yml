@@ -43,7 +43,10 @@ jobs:
 
       - id: filter
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          # On a pull request HEAD is GitHub's merge commit, and its first parent
+          # is the main it was merged into. The event's base.sha can lag behind
+          # that, which counts other people's merged changes as this one's.
+          BASE_SHA: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         run: |
           # Fail towards running the suite: if the base is unknown (first push
           # to a branch, a force push, the all-zero sha), test rather than skip.
@@ -54,7 +57,9 @@ jobs:
             exit 0
           fi
 
-          if git diff --name-only "$BASE_SHA" HEAD \
+          # Markdown cannot change what these jobs check.
+          if git diff --name-only --no-renames "$BASE_SHA" HEAD \
+            | grep -vE '\.mdx?$' \
             | grep -qE '^(apps/cli/|apps/api/openapi\.json$|\.github/workflows/ci-cli\.yml$|\.github/workflows/release-cli\.yml$)'; then
             echo "cli=true" >> "$GITHUB_OUTPUT"
           else
