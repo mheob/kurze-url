@@ -17,8 +17,8 @@ import (
 )
 
 // Member is a team membership as the API exposes it. Email comes from
-// auth.users; there is no display name, because public.profile is an open
-// question, not a decision.
+// auth.users; there is no display name, because it was decided not to add a
+// public.profile table (docs/decisions/members-and-alerts.md).
 type Member struct {
 	UserID    uuid.UUID `json:"user_id"`
 	Email     string    `json:"email"`
