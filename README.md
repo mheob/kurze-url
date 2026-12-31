@@ -12,6 +12,8 @@ A multi-tenant URL shortener for German non-profit associations ("Vereine"), run
 - Teams with roles, invitations, and an audit log
 - English and German user interface
 
+Vereine find a German user guide in [`docs/anleitung.md`](docs/anleitung.md).
+
 ## Command-line tool
 
 `kurze-url` creates short links, lists them and shows their numbers from the terminal. It is a thin client over the same HTTP API as the web app, so it acts with your own rights in your own teams, and it speaks English or German by your system locale.
