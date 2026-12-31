@@ -797,3 +797,20 @@ func TestUpdateLinkAnswers422ForAnotherTeamsFolder(t *testing.T) {
 		map[string]any{"folder_id": foreign.ID.String()})
 	require.Equal(t, http.StatusUnprocessableEntity, rec.Code, "body: %s", rec.Body.String())
 }
+
+// What was listed may be behind the part of the chain the check missed, and
+// recording a check would tell the web that Google's warning is fresh.
+func TestApplyVerdictKeepsAFlagWhenTheRedirectsCouldNotBeFollowed(t *testing.T) {
+	f := newFixture(t, withState("flagged"))
+	before := scanCheckedAt(t, f.pool, f.linkID)
+
+	outcome, err := f.deps.ApplyVerdictForTest(context.Background(), f.linkID, fixtureTeamID(t, f),
+		fixtureDestination, scanning.Result{ValidFor: 5 * time.Minute, Incomplete: true})
+
+	require.NoError(t, err)
+	require.Equal(t, api.VerdictOutcome("unconfirmed"), outcome)
+	require.Equal(t, "flagged", linkState(t, f.pool, f.linkID))
+	require.Equal(t, before, scanCheckedAt(t, f.pool, f.linkID))
+	require.Zero(t, scanResultCount(t, f.pool, f.linkID))
+	require.Negative(t, confirmationTTLLeft(t, f.deps.Cache, f.linkID))
+}

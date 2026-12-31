@@ -305,3 +305,27 @@ func TestTheBlockPageIsGerman(t *testing.T) {
 	require.Contains(t, rec.Body.String(), "Mutmaßliche Phishing-Seite")
 	require.Contains(t, rec.Body.String(), "Von Google bereitgestellte Hinweise")
 }
+
+func TestAFlaggedLinkWhoseRedirectsCannotBeFollowedStaysBlockedNeutrally(t *testing.T) {
+	f, checker := flaggedFixture(t)
+	checker.answer(fixtureDestination, scanning.Result{ValidFor: 5 * time.Minute, Incomplete: true})
+
+	rec := get(t, f, "/hello", nil)
+
+	require.Equal(t, http.StatusServiceUnavailable, rec.Code)
+	require.Equal(t, "300", rec.Header().Get("Retry-After"))
+	require.NotContains(t, rec.Body.String(), "Google", "nothing was confirmed, so nothing may be said")
+	require.Equal(t, "flagged", linkState(t, f.pool, f.linkID))
+}
+
+// Two flagged links pointing at each other through a custom domain would
+// otherwise re-check each other without end.
+func TestTheScannersOwnRequestStartsNoRecheck(t *testing.T) {
+	f, checker := flaggedFixture(t)
+	checker.pass(fixtureDestination)
+
+	rec := get(t, f, "/hello", map[string]string{"User-Agent": scanning.UserAgent})
+
+	require.Equal(t, http.StatusServiceUnavailable, rec.Code)
+	require.Zero(t, checker.callCount())
+}

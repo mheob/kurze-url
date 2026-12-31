@@ -1,8 +1,8 @@
 // Package destination validates where a short link points. It is deliberately
 // creation-time only: no DNS is resolved here, because a record can change
 // between validation and the first click. The DNS-rebinding re-check belongs
-// wherever the service itself fetches a URL, which nothing in the link
-// endpoints does.
+// wherever the service itself fetches a URL: CheckDialAddress, which
+// internal/domainverify and internal/redirectchain install in their dialers.
 package destination
 
 import (
@@ -130,6 +130,19 @@ var nonPublicRanges = mustParseCIDRs(
 	// literal above it — otherwise a gateway mapping it to a private v4
 	// address would dial straight past every check this package does.
 	"64:ff9b::/96",
+	// RFC 8215 — the NAT64 prefix for local use, for the same reason.
+	"64:ff9b:1::/48",
+	// RFC 3056 and RFC 4380 — 6to4 and Teredo. Both embed an IPv4 address a
+	// relay connects to, and both are retired on the public internet.
+	"2002::/16",
+	"2001::/32",
+	// RFC 4291 — IPv4-compatible addresses, deprecated, which embed an IPv4
+	// address as well.
+	"::/96",
+	// RFC 3879 — site-local addresses, fc00::/7's deprecated predecessor.
+	"fec0::/10",
+	// RFC 1122 — "this network". IsUnspecified covers only 0.0.0.0 itself.
+	"0.0.0.0/8",
 )
 
 func mustParseCIDRs(cidrs ...string) []*net.IPNet {
@@ -144,6 +157,22 @@ func mustParseCIDRs(cidrs ...string) []*net.IPNet {
 		nets[i] = ipNet
 	}
 	return nets
+}
+
+// CheckDialAddress refuses an address this service must not connect to on a
+// user's behalf, with an error wrapping ErrPrivateAddress. It takes the
+// "host:port" a net.Dialer's Control func is handed: the address about to be
+// dialed, after resolution, which is what makes it a defense against DNS
+// rebinding. Whatever fetches a URL a user chose installs it there.
+func CheckDialAddress(address string) error {
+	host, _, err := net.SplitHostPort(address)
+	if err != nil {
+		return fmt.Errorf("%w: unparseable dial address %q", ErrPrivateAddress, address)
+	}
+	if ip := net.ParseIP(host); ip == nil || !IsPublic(ip) {
+		return fmt.Errorf("%w: %s", ErrPrivateAddress, host)
+	}
+	return nil
 }
 
 // IsPublic reports whether an address literal is one a browser could

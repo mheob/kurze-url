@@ -72,7 +72,7 @@ All checked on 2026-10-03; sources are in the research notes this spec was writt
 
 ### Out of scope, and why
 
-- **Following the destination's redirect chain.** Google calls checking the redirected URL appropriate, but doing it means fetching arbitrary hosts with SSRF protection, outside this change. This is a known gap: a short link pointing at another shortener that forwards to phishing is not caught.
+- **Following the destination's redirect chain.** Google calls checking the redirected URL appropriate, but doing it means fetching arbitrary hosts with SSRF protection, outside this change. This is a known gap: a short link pointing at another shortener that forwards to phishing is not caught. (Closed later by issue 215; see `docs/agents/safe-browsing.md`.)
 - **Web Risk.** The `Checker` interface keeps it a second adapter. Nothing else is built for it.
 - **E-mail to teams, and a maintainer override.** Rejected in conversation.
 - **Scanning disabled or expired links.** A link that does not redirect cannot harm anyone. It becomes due again when it is re-enabled.

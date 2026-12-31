@@ -24,7 +24,9 @@ import (
 // That is comfortably inside scanBudget in the ordinary case, where most links
 // need far fewer than 30. Twice an hour it is 9,600 links a day, several times
 // this instance's link count, so the backlog the first sweeps after deploy
-// find (every existing link is due) drains within hours.
+// find (every existing link is due) drains within hours. Following redirects
+// takes part of the same budget; scanning.FollowRedirects keeps a fifth of it
+// free for the transactions.
 const scanBatchSize = 200
 
 const (
@@ -57,6 +59,11 @@ type scanReport struct {
 	// written. They stay due. Links the run's budget did not reach are not
 	// failed: they are Remaining.
 	Failed int `json:"failed"`
+	// Unfollowed counts the checked links whose destination was clean but
+	// whose redirects could not all be judged. A destination that is down
+	// lands here, so some are normal; all of them would mean following is
+	// broken.
+	Unfollowed int `json:"unfollowed"`
 	// Remaining counts links still due after this run, flagged links
 	// included: those are due on every sweep, so this does not reach zero
 	// while any link is blocked.
@@ -129,7 +136,7 @@ func (d Deps) HandleScan(w http.ResponseWriter, r *http.Request) {
 
 	counts := []any{
 		"checked", report.Checked, "flagged", report.Flagged, "unflagged", report.Unflagged,
-		"failed", report.Failed, "remaining", report.Remaining,
+		"failed", report.Failed, "unfollowed", report.Unfollowed, "remaining", report.Remaining,
 	}
 	// Info, not Debug: in the function logs this line is what tells "ran
 	// and found nothing due" from "did not run".
@@ -310,6 +317,9 @@ func (d Deps) applyDue(
 		}
 
 		report.Checked++
+		if result.Incomplete && len(result.ThreatTypes) == 0 {
+			report.Unfollowed++
+		}
 		switch outcome {
 		case verdictFlagged:
 			report.Flagged++

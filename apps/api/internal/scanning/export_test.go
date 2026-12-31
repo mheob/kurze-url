@@ -24,3 +24,6 @@ const RequestTimeoutForTest = requestTimeout
 
 // MaxPrefixesPerRequestForTest is where Check splits a lookup.
 const MaxPrefixesPerRequestForTest = maxPrefixesPerRequest
+
+// HopsPerLookupForTest is where the lookup of redirect targets is split.
+const HopsPerLookupForTest = hopsPerLookup

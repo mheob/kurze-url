@@ -7,7 +7,7 @@ This file is the short, load-bearing version. The reasoning lives in `docs/plann
 ## Golden rules
 
 1. **The tenant is called `team`** in every identifier — tables, columns, Go types, API paths, TS types. "Verein" appears only in user-facing German copy. Never `verein_id`.
-2. **The redirect path is the hot path.** `GET /<slug>` never waits on anything optional; click recording is async. Two bounded exceptions, both on an already unusual request: a `flagged` link with no Safe Browsing confirmation younger than thirty minutes waits up to 2 s for Google, and a request that logged an error waits up to 2 s for Sentry. An `active` link never waits for Safe Browsing.
+2. **The redirect path is the hot path.** `GET /<slug>` never waits on anything optional; click recording is async. Two bounded exceptions, both on an already unusual request: a `flagged` link with no Safe Browsing confirmation younger than thirty minutes waits up to 2 s for a new check (Google, and the destination's redirects), and a request that logged an error waits up to 2 s for Sentry. An `active` link never waits for Safe Browsing.
 3. **Security is MVP scope, not "later"**: HTTPS-only scheme allowlist, SSRF protection with DNS-rebinding re-checks at fetch time, rate limiting, async Safe Browsing scanning, Argon2id link passwords.
 4. **There is no RLS.** The service-role connection bypasses Postgres tenancy. Every query path filters by `team_id` and checks `team_member.role` in Go; a query without a tenancy filter is a data-leak bug.
 5. **Never store a full IP address.** Unique visitors come from a daily-rotating salted hash of IP+UA, deduplicated in Redis; Postgres only receives aggregate counts, never the hash or a raw click row. Never log a link password or its hash.
@@ -19,7 +19,7 @@ This file is the short, load-bearing version. The reasoning lives in `docs/plann
 
 Go API (**chi** + **Huma**, OpenAPI 3.1, one `net/http` server), **sqlc** (no ORM), Supabase Postgres (Frankfurt) with migrations written by the Supabase CLI and applied by its GitHub integration on merge to `main` (one owner of schema state; preview branches stay off), Upstash Redis, TanStack Start, **shadcn/ui on Base UI** (style `base-sera`, preset `b39ODpImW`), Go CLI as a thin HTTP client, two Vercel projects, Supabase OAuth 2.1 (the backend only verifies JWTs), Resend as custom SMTP, Sentry + Better Stack.
 
-`apps/api` (Go), `apps/web` (TanStack Start), `apps/cli` (Go, goreleaser on tag), `packages/api-client` (generated from `apps/api/openapi.json`), `supabase/` (migrations). `apps/api` and `apps/cli` are separate Go modules, no `go.work`; the CLI imports nothing from the backend. In `apps/api/internal`, Redis lives only behind `cache`, Sentry only behind `observability` (the sole importer of `sentry-go`), Google Safe Browsing only behind `scanning`.
+`apps/api` (Go), `apps/web` (TanStack Start), `apps/cli` (Go, goreleaser on tag), `packages/api-client` (generated from `apps/api/openapi.json`), `supabase/` (migrations). `apps/api` and `apps/cli` are separate Go modules, no `go.work`; the CLI imports nothing from the backend. In `apps/api/internal`, Redis lives only behind `cache`, Sentry only behind `observability` (the sole importer of `sentry-go`), Google Safe Browsing only behind `scanning`. A URL a user chose is fetched only by `domainverify` and `redirectchain`, whose dialers check every address with `destination.CheckDialAddress`.
 
 ## Commands
 
