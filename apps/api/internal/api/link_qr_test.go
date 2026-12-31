@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	goqr "github.com/piglig/go-qr"
+	goqr "github.com/piglig/go-qr/v2"
 	"github.com/stretchr/testify/require"
 
 	"github.com/mheob/kurze-url/apps/api/internal/authz"
@@ -66,8 +66,8 @@ func TestLinkQREncodesTheShortURLWithTheScanMarker(t *testing.T) {
 	decoded, err := goqr.Decode(img)
 	require.NoError(t, err)
 
-	require.Equal(t, created.ShortURL+"?qr=1", decoded)
-	require.NotContains(t, decoded, "the-destination",
+	require.Equal(t, created.ShortURL+"?qr=1", decoded.Text)
+	require.NotContains(t, decoded.Text, "the-destination",
 		"the code must encode the short URL, never the destination")
 }
 

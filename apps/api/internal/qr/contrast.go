@@ -19,7 +19,7 @@ import (
 const MinContrastRatio = 4.5
 
 // ColorRGBA is image/color's RGBA under this package's own name. go-qr's
-// WithLight/WithDark take a color.Color, so this is an alias rather than a
+// WithForeground/WithBackground take a color.Color, so this is an alias rather than a
 // new type: it saves every caller an import without adding a conversion.
 type ColorRGBA = color.RGBA
 
