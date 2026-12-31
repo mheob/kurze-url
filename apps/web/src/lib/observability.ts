@@ -280,6 +280,9 @@ export function sentryOptions(dsn: string): Parameters<typeof init>[0] {
 			// sent regardless of `sendDefaultPii`. No GraphQL integration is
 			// enabled here either way.
 			graphQL: { document: true, variables: true },
+			// New in v11.30 and on by default: the machine's host name as `server_name`. Off,
+			// because `initSentry` names the server itself and that name is sent either way.
+			hostName: false,
 			httpBodies: [],
 			httpHeaders: {
 				request: { deny: IP_OR_USER_LIKE_KEYS },

@@ -345,6 +345,7 @@ describe(sentryOptions, () => {
 				'frameContextLines',
 				'genAI',
 				'graphQL',
+				'hostName',
 				'httpBodies',
 				'httpHeaders',
 				'mcp',
@@ -365,7 +366,7 @@ describe(sentryOptions, () => {
 	 * holds: `queues: true` or `userInfo: true` type-checks just as well and
 	 * quietly widens collection. Every value here is what v10's
 	 * `sendDefaultPii: false` resolved to, plus `queues` and `mcp` switched off,
-	 * the fields v11 added, whose content that off-state never collected.
+	 * the fields v11 added, whose content that off-state never collected, and `hostName`.
 	 */
 	it('keeps every dataCollection field at the v10 sendDefaultPii off-state', () => {
 		const { dataCollection } = sentryOptions('https://public@o0.ingest.sentry.io/0');
@@ -377,6 +378,7 @@ describe(sentryOptions, () => {
 			frameContextLines: 7,
 			genAI: { inputs: false, outputs: false },
 			graphQL: { document: true, variables: true },
+			hostName: false,
 			httpBodies: [],
 			httpHeaders: { request: deny, response: deny },
 			mcp: { inputs: false, outputs: false },
