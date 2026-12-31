@@ -201,6 +201,7 @@ describe(loadVerifiedDomains, () => {
 			expect.stringContaining('loadVerifiedDomains'),
 			error,
 		);
+
 		consoleError.mockRestore();
 	});
 });

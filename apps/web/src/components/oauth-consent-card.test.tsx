@@ -87,6 +87,7 @@ describe(OAuthConsentCard, () => {
 		renderCard({});
 
 		const [first, second, ...rest] = screen.getAllByRole('button');
+
 		expect(first).toHaveAccessibleName('Deny');
 		expect(second).toHaveAccessibleName('Allow');
 		expect(rest).toHaveLength(0);

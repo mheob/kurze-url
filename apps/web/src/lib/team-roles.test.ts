@@ -64,6 +64,7 @@ describe('team roles', () => {
 			{ role: 'owner', user_id: 'u1' },
 			{ role: 'admin', user_id: 'u2' },
 		];
+
 		expect(isSoleOwner(members, 'u1')).toBe(true);
 		expect(isSoleOwner(members, 'u2')).toBe(false);
 	});
@@ -73,6 +74,7 @@ describe('team roles', () => {
 			{ role: 'owner', user_id: 'u1' },
 			{ role: 'owner', user_id: 'u2' },
 		];
+
 		expect(isSoleOwner(members, 'u1')).toBe(false);
 	});
 

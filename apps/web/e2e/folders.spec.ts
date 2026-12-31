@@ -43,13 +43,16 @@ test('files a link into a folder, filters by it, renames and deletes it', async 
 	await page.getByRole('button', { name: 'Create folder' }).click();
 
 	const folderLink = page.getByRole('link', { name });
+
 	await expect(folderLink).toBeVisible();
 
 	const createResults = await new AxeBuilder({ page }).analyze();
+
 	expect(createResults.violations).toEqual([]);
 
 	// Each folder name links to its own filtered link list (`name-list.tsx`).
 	await folderLink.click();
+
 	await expect(page.getByText(`Folder: ${name}`)).toBeVisible();
 
 	// Scoped to the page's own `<main>` landmark, not the first match anywhere
@@ -65,6 +68,7 @@ test('files a link into a folder, filters by it, renames and deletes it', async 
 	// make that preselection look correct for the wrong reason.
 	const destination = page.getByLabel(/destination/iu);
 	await waitForHydration(destination);
+
 	// The preselected *option*, not merely "some value": `toHaveValue` alone
 	// would still pass if the select silently fell back to its first option
 	// while the underlying id stayed something else (the exact "DOM says one
@@ -90,15 +94,18 @@ test('files a link into a folder, filters by it, renames and deletes it', async 
 	const filter = page.getByRole('combobox', { name: 'Folder' });
 	await waitForHydration(filter);
 	await filter.selectOption({ label: name });
+
 	await expect(page.getByRole('cell').getByRole('link', { name })).toBeVisible();
 
 	const filteredResults = await new AxeBuilder({ page }).analyze();
+
 	expect(filteredResults.violations).toEqual([]);
 
 	// Spec step 3's other half — "then to 'No folder'" — exercised through the
 	// same filter select, not only by URL at the very end: the link created
 	// above is filed into the new folder, so it must not appear here yet.
 	await filter.selectOption({ label: 'No folder' });
+
 	await expect(page.getByText(destinationUrl)).not.toBeVisible();
 
 	await page.goto(`/teams/${teamSlug}/folders`);
@@ -118,6 +125,7 @@ test('files a link into a folder, filters by it, renames and deletes it', async 
 
 	await page.getByRole('button', { name: `Delete folder ${renamed}` }).click();
 	await page.getByRole('button', { name: /yes, delete it/iu }).click();
+
 	await expect(page.getByRole('link', { name: renamed })).toHaveCount(0);
 
 	// Deleting a folder keeps its links, unfiled (`folders.deleteQuestion`) —
@@ -127,5 +135,6 @@ test('files a link into a folder, filters by it, renames and deletes it', async 
 	// this suite runs against a shared preview database, where some other
 	// link could easily also be unfiled and match a loose text search first.
 	await page.goto(`/teams/${teamSlug}/links?folder=none`);
+
 	await expect(page.getByText(destinationUrl)).toBeVisible();
 });

@@ -21,6 +21,7 @@ test('creates a link and shows it in the list', async ({ page, teamSlug }) => {
 
 test('warns that the short domain does not resolve', async ({ page, teamSlug }) => {
 	await createLink(page, teamSlug, { destinationUrl: 'https://example.org/a-page' });
+
 	await expect(page.getByRole('note')).toBeVisible();
 });
 
@@ -28,6 +29,7 @@ test('has no accessibility violations on the list', async ({ page, teamSlug }) =
 	await createLink(page, teamSlug, { destinationUrl: 'https://example.org/a-page' });
 
 	const results = await new AxeBuilder({ page }).analyze();
+
 	expect(results.violations).toEqual([]);
 });
 
@@ -63,6 +65,7 @@ test('protects a link with a password and removes it again', async ({ page, team
 	await expect(page.getByText('This link is protected by a password.')).toBeVisible();
 
 	await page.goto(`/teams/${teamSlug}/links`);
+
 	await expect(page.getByText('Password protected')).toBeVisible();
 
 	await page.getByRole('link', { name: /edit/iu }).click();
@@ -84,6 +87,7 @@ test('protects a link with a password and removes it again', async ({ page, team
 	await expect(page.getByText('This link is not protected.')).toBeVisible();
 
 	await page.goto(`/teams/${teamSlug}/links`);
+
 	await expect(page.getByText('Password protected')).toHaveCount(0);
 });
 
@@ -108,6 +112,7 @@ test('downloads a link’s QR code', async ({ page, teamSlug }) => {
 	// that touches nothing near the QR card, which is what the arithmetic
 	// predicts.
 	const preview = page.getByRole('img', { name: /preview of this link/iu });
+
 	await expect(preview).toBeVisible({ timeout: 30_000 });
 
 	const downloadPromise = page.waitForEvent('download');

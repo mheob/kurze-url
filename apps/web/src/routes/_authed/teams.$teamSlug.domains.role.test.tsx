@@ -106,6 +106,7 @@ describe('the domains page', () => {
 			renderPage(role);
 
 			await screen.findByRole('heading', { level: 1, name: 'Your domains' });
+
 			expect(screen.queryByRole('button', { name: 'Check now' })).not.toBeInTheDocument();
 			expect(screen.queryByRole('button', { name: /^Delete /u })).not.toBeInTheDocument();
 		});

@@ -50,7 +50,9 @@ describe(AuditEntryTable, () => {
 		expect(screen.queryByText('sommerfest')).not.toBeInTheDocument();
 
 		const toggle = screen.getByRole('button', { name: /details/iu });
+
 		expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
 		await userEvent.click(toggle);
 
 		expect(toggle).toHaveAttribute('aria-expanded', 'true');

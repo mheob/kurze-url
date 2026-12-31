@@ -36,6 +36,7 @@ const FULL = {
 describe(StatBreakdownCard, () => {
 	it('lists every value with its click count', () => {
 		renderWithI18n(<StatBreakdownCard breakdown={FULL} language="en" title="Browser" />);
+
 		expect(screen.getByText('Chrome')).toBeInTheDocument();
 		expect(screen.getByText('80')).toBeInTheDocument();
 	});
@@ -50,11 +51,13 @@ describe(StatBreakdownCard, () => {
 				title="Referrer"
 			/>,
 		);
+
 		expect(screen.getByText('3 further values')).toBeInTheDocument();
 	});
 
 	it('omits the row entirely when nothing was left out', () => {
 		renderWithI18n(<StatBreakdownCard breakdown={FULL} language="en" title="Browser" />);
+
 		expect(screen.queryByText(/further value/u)).not.toBeInTheDocument();
 	});
 
@@ -66,6 +69,7 @@ describe(StatBreakdownCard, () => {
 				title="Browser"
 			/>,
 		);
+
 		expect(screen.getByText('1 further value')).toBeInTheDocument();
 	});
 
@@ -77,6 +81,7 @@ describe(StatBreakdownCard, () => {
 				title="Country"
 			/>,
 		);
+
 		expect(screen.getByText('Nothing recorded in this window')).toBeInTheDocument();
 	});
 
@@ -96,6 +101,7 @@ describe(StatBreakdownCard, () => {
 				title="Referrer"
 			/>,
 		);
+
 		expect(screen.getByText('https://evil.test/x')).toBeInTheDocument();
 		expect(screen.queryByRole('link')).not.toBeInTheDocument();
 	});

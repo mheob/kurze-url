@@ -116,6 +116,7 @@ describe(AuthedShell, () => {
 		// not just the current one.
 		renderShell({});
 		await userEvent.click(await screen.findByRole('button', { name: 'Verein A' }));
+
 		await expect(screen.findByRole('menuitem', { name: 'Verein A' })).resolves.toBeInTheDocument();
 		expect(screen.getByRole('menuitem', { name: 'Verein B' })).toBeInTheDocument();
 	});
@@ -126,11 +127,13 @@ describe(AuthedShell, () => {
 		renderShell({ onSignOut });
 
 		await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+
 		expect(onSignOut).toHaveBeenCalledExactlyOnceWith(false);
 	});
 
 	it('disables the sign-out control while a sign-out is already in flight', async () => {
 		renderShell({ signingOut: true });
+
 		await expect(screen.findByRole('button', { name: 'Sign out' })).resolves.toBeDisabled();
 	});
 
@@ -140,6 +143,7 @@ describe(AuthedShell, () => {
 		// team. Without this control they would have no way to reach
 		// `/new-team` from inside the app at all.
 		renderShell({ isMaintainer: true });
+
 		await expect(screen.findByRole('link', { name: 'Create team' })).resolves.toBeInTheDocument();
 	});
 
@@ -147,6 +151,7 @@ describe(AuthedShell, () => {
 		// `POST /v1/teams` answers a non-maintainer with 403 and the route
 		// itself 404s, so a visible control here would only ever be a dead end.
 		renderShell({ isMaintainer: false });
+
 		await expect(screen.findByRole('button', { name: 'Sign out' })).resolves.toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Create team' })).not.toBeInTheDocument();
 	});
@@ -155,6 +160,7 @@ describe(AuthedShell, () => {
 		// Before this the shell had a team switcher and a sign-out control, so a
 		// second team page was unreachable by clicking.
 		renderShell({});
+
 		await expect(screen.findByRole('link', { name: 'Links' })).resolves.toBeInTheDocument();
 		expect(screen.getByRole('link', { name: 'Domains' })).toBeInTheDocument();
 	});
@@ -163,6 +169,7 @@ describe(AuthedShell, () => {
 		// Same condition as the team switcher: nothing to navigate between for
 		// a visitor with zero memberships or a stale bookmark.
 		renderShell({ currentTeamSlug: undefined, memberships: [] });
+
 		await expect(screen.findByRole('button', { name: 'Sign out' })).resolves.toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Links' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Domains' })).not.toBeInTheDocument();
@@ -173,6 +180,7 @@ describe(AuthedShell, () => {
 		// have since left) can still reach this shell — `TeamSwitcher` has
 		// nothing to switch between in that case.
 		renderShell({ currentTeamSlug: undefined, memberships: [] });
+
 		await expect(screen.findByRole('button', { name: 'Sign out' })).resolves.toBeInTheDocument();
 		expect(screen.queryByRole('group', { name: 'Teams' })).not.toBeInTheDocument();
 	});
@@ -182,6 +190,7 @@ describe(AuthedShell, () => {
 		// before this task, `AuthedShell` rendered only its own header and
 		// `_authed.tsx` rendered `<Outlet>` as a sibling.
 		renderShell({});
+
 		await expect(
 			screen.findByText('An open-source project for associations.'),
 		).resolves.toBeInTheDocument();
@@ -189,6 +198,7 @@ describe(AuthedShell, () => {
 
 	it('labels the sidebar trigger for screen readers', async () => {
 		renderShell({});
+
 		await expect(
 			screen.findByRole('button', { name: 'Toggle the navigation' }),
 		).resolves.toBeInTheDocument();
@@ -201,6 +211,7 @@ describe(AuthedShell, () => {
 		// passed even before the fix — the span's own text is what would not
 		// have, since it renders regardless of which language wins the name.
 		renderShell({ language: 'de' });
+
 		await expect(
 			screen.findByRole('button', { name: 'Navigation ein- und ausblenden' }),
 		).resolves.toBeInTheDocument();
@@ -218,6 +229,7 @@ describe(AuthedShell, () => {
 		// `_authed.tsx`'s current, corrected shape.
 		renderShell({});
 		await screen.findByRole('button', { name: 'Sign out' });
+
 		expect(document.querySelectorAll('main')).toHaveLength(1);
 	});
 });

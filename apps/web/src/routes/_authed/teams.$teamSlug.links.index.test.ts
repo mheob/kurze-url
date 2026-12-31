@@ -219,6 +219,7 @@ describe(loadLinks, () => {
 describe(parseLinksSearch, () => {
 	it('parses folder, page and tag together', () => {
 		const tag = '0b7c1f6e-2f4a-4f7e-9a53-8a0e1d2c3b4a';
+
 		expect(parseLinksSearch({ folder: 'none', page: '3', tag })).toStrictEqual({
 			folder: 'none',
 			page: 3,
@@ -245,6 +246,7 @@ describe(parseLinksSearch, () => {
 	/** A tag that is not a UUID is dropped, the way a malformed `folder` is — it never reaches the API call. */
 	it('parses a tag UUID, lowercased, and drops anything else', () => {
 		const id = '0b7c1f6e-2f4a-4f7e-9a53-8a0e1d2c3b4a';
+
 		expect(parseLinksSearch({ tag: id.toUpperCase() }).tag).toBe(id);
 		expect(parseLinksSearch({ tag: 'garbage' }).tag).toBeUndefined();
 		expect(parseLinksSearch({ tag: 'none' }).tag).toBeUndefined();

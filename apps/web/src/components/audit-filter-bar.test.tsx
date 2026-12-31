@@ -41,6 +41,7 @@ describe(AuditFilterBar, () => {
 		);
 
 		const select = screen.getByLabelText('Entity');
+
 		// Six types plus "Anything". A missing option is a filter the reader
 		// cannot reach even though the endpoint supports it.
 		expect(within(select).getAllByRole('option')).toHaveLength(7);
@@ -69,6 +70,7 @@ describe(AuditFilterBar, () => {
 		);
 
 		const select = screen.getByLabelText('Person');
+
 		expect(within(select).getByRole('option', { name: 'bernd@example.org' })).toBeInTheDocument();
 
 		await userEvent.selectOptions(select, 'user-b');
@@ -123,6 +125,7 @@ describe(AuditFilterBar, () => {
 				onChange={vi.fn<(filters: AuditFilters) => void>()}
 			/>,
 		);
+
 		expect(screen.queryByRole('button', { name: 'Clear the filters' })).not.toBeInTheDocument();
 
 		rerender(
@@ -135,6 +138,7 @@ describe(AuditFilterBar, () => {
 				/>
 			</I18nextProvider>,
 		);
+
 		expect(screen.getByRole('button', { name: 'Clear the filters' })).toBeInTheDocument();
 	});
 
@@ -158,6 +162,7 @@ describe(AuditFilterBar, () => {
 
 		for (const label of ['From', 'To']) {
 			const input = screen.getByLabelText(label);
+
 			expect(input).toHaveAttribute('min', '2024-10-03');
 			expect(input).toHaveAccessibleDescription(
 				'Entries from before Oct 3, 2024 are deleted automatically.',
@@ -181,9 +186,11 @@ describe(AuditFilterBar, () => {
 
 		for (const label of ['From', 'To']) {
 			const input = screen.getByLabelText(label);
+
 			expect(input).not.toHaveAttribute('min');
 			expect(input).not.toHaveAttribute('aria-describedby');
 		}
+
 		expect(screen.queryByText(/deleted automatically/u)).not.toBeInTheDocument();
 	});
 

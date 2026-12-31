@@ -15,6 +15,7 @@ describe(NameForm, () => {
 			</I18nextProvider>,
 		);
 		await userEvent.type(screen.getByRole('textbox', { name: 'Folder name' }), '   {Enter}');
+
 		expect(onSubmit).not.toHaveBeenCalled();
 		expect(screen.getByText('Enter a name of 1 to 60 characters.')).toBeVisible();
 	});
@@ -30,6 +31,7 @@ describe(NameForm, () => {
 				/>
 			</I18nextProvider>,
 		);
+
 		expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
 
 		rerender(
@@ -43,6 +45,7 @@ describe(NameForm, () => {
 			</I18nextProvider>,
 		);
 		await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
 		expect(onCancel).toHaveBeenCalledOnce();
 	});
 });

@@ -181,6 +181,7 @@ describe(prefetchFolders, () => {
 		await expect(prefetchFolders({ ensureQueryData }, 'team-a')).resolves.toBeUndefined();
 
 		expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('prefetchFolders'), error);
+
 		consoleError.mockRestore();
 	});
 });

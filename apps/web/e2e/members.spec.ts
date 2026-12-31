@@ -12,6 +12,7 @@ import { removeMembershipOnly, seedSecondMember, setFixtureTeamRole } from './fi
 
 test('lists the team members', async ({ page, teamSlug }) => {
 	await page.goto(`/teams/${teamSlug}/members`);
+
 	await expect(page.getByRole('heading', { name: 'Who has access' })).toBeVisible();
 	// Not `getByText('Owner')`: the fixture team's one member is its sole owner,
 	// so `member-list.tsx` renders that row's role as a *disabled* select
@@ -71,6 +72,7 @@ test('changes a member role', async ({ page, teamId, teamSlug }) => {
 		const roleSelect = page.getByLabel(`Role for ${second.email}`);
 		await waitForHydration(roleSelect);
 		await roleSelect.selectOption('editor');
+
 		await expect(page.getByRole('status')).toContainText('Role updated');
 	} finally {
 		await second.cleanup();

@@ -162,6 +162,7 @@ describe(TagPicker, () => {
 	it('filters case-insensitively and does not offer chosen tags again', async () => {
 		renderPicker({ value: ['t1'] });
 		await userEvent.type(screen.getByRole('combobox', { name: 'Tags' }), 'pre');
+
 		expect(screen.getByRole('option', { name: 'Presse' })).toBeVisible();
 		expect(screen.queryByRole('option', { name: 'Jugend' })).toBeNull();
 	});
@@ -171,6 +172,7 @@ describe(TagPicker, () => {
 		renderPicker({ onChange });
 		await userEvent.type(screen.getByRole('combobox', { name: 'Tags' }), 'Pre');
 		await userEvent.click(screen.getByRole('option', { name: 'Presse' }));
+
 		expect(onChange).toHaveBeenLastCalledWith(['t2']);
 	});
 
@@ -178,9 +180,12 @@ describe(TagPicker, () => {
 		const onChange = vi.fn<(ids: readonly string[]) => void>();
 		renderPicker({ onChange, value: ['t1', 't2'] });
 		await userEvent.click(screen.getByRole('button', { name: 'Remove tag Jugend' }));
+
 		expect(onChange).toHaveBeenLastCalledWith(['t2']);
+
 		await userEvent.click(screen.getByRole('combobox', { name: 'Tags' }));
 		await userEvent.keyboard('{Backspace}');
+
 		expect(onChange).toHaveBeenLastCalledWith(['t1']);
 	});
 
@@ -188,6 +193,7 @@ describe(TagPicker, () => {
 		const many = numberedTags(11);
 		renderPicker({ options: many, value: many.slice(0, 10).map((tag: TagOption) => tag.id) });
 		await userEvent.type(screen.getByRole('combobox', { name: 'Tags' }), 'X1');
+
 		expect(screen.queryByRole('option', { name: 'X10' })).toBeNull();
 		expect(screen.getByText('At most 10 tags per link')).toBeVisible();
 	});
@@ -195,6 +201,7 @@ describe(TagPicker, () => {
 	it('ties the cap hint to the input', () => {
 		const many = numberedTags(10);
 		renderPicker({ options: many, value: many.map((tag: TagOption) => tag.id) });
+
 		expect(screen.getByRole('combobox', { name: 'Tags' })).toHaveAccessibleDescription(
 			'At most 10 tags per link',
 		);
@@ -208,8 +215,11 @@ describe(TagPicker, () => {
 			</I18nextProvider>,
 		);
 		await userEvent.click(screen.getByRole('button', { name: 'Remove tag X0' }));
+
 		expect(screen.queryByText('At most 10 tags per link')).toBeNull();
+
 		await userEvent.type(screen.getByRole('combobox', { name: 'Tags' }), 'X1');
+
 		expect(screen.getByRole('option', { name: 'X10' })).toBeVisible();
 	});
 
@@ -217,16 +227,20 @@ describe(TagPicker, () => {
 		renderPicker({ canCreate: true });
 		const input = screen.getByRole('combobox', { name: 'Tags' });
 		await userEvent.type(input, 'presse');
+
 		expect(screen.queryByRole('option', { name: 'Create tag "presse"' })).toBeNull();
 		expect(screen.getByRole('option', { name: 'Presse' })).toBeVisible();
+
 		await userEvent.clear(input);
 		await userEvent.type(input, 'Vorstand');
+
 		expect(screen.getByRole('option', { name: 'Create tag "Vorstand"' })).toBeVisible();
 	});
 
 	it('never offers creation to a viewer', async () => {
 		renderPicker({ canCreate: false });
 		await userEvent.type(screen.getByRole('combobox', { name: 'Tags' }), 'Vorstand');
+
 		expect(screen.queryByRole('option', { name: /create tag/iu })).toBeNull();
 	});
 
@@ -240,10 +254,13 @@ describe(TagPicker, () => {
 		const input = screen.getByRole('combobox', { name: 'Tags' });
 		await userEvent.type(input, 'Vorstand');
 		await userEvent.click(screen.getByRole('option', { name: 'Create tag "Vorstand"' }));
+
 		expect(onCreate).toHaveBeenCalledWith('Vorstand');
+
 		await waitFor(() => {
 			expect(onChange).toHaveBeenLastCalledWith(['t9']);
 		});
+
 		expect(input).toHaveFocus();
 	});
 
@@ -254,6 +271,7 @@ describe(TagPicker, () => {
 		);
 		const onSubmit = renderInForm({ canCreate: true, onCreate });
 		await userEvent.type(screen.getByRole('combobox', { name: 'Tags' }), 'Vorstand{Enter}');
+
 		expect(onCreate).toHaveBeenCalledWith('Vorstand');
 		expect(onSubmit).not.toHaveBeenCalled();
 	});
@@ -270,6 +288,7 @@ describe(TagPicker, () => {
 		);
 		await userEvent.type(screen.getByRole('combobox', { name: 'Tags' }), 'Vorstand');
 		await userEvent.click(screen.getByRole('option', { name: 'Create tag "Vorstand"' }));
+
 		await expect(
 			screen.findByRole('button', { name: 'Remove tag Vorstand' }),
 		).resolves.toBeInTheDocument();
@@ -285,15 +304,22 @@ describe(TagPicker, () => {
 		const onSubmit = renderInForm({ canCreate: true, onCreate });
 		const input = screen.getByRole('combobox', { name: 'Tags' });
 		await userEvent.type(input, 'Vorstand{Enter}');
+
 		expect(input).toHaveAttribute('aria-busy', 'true');
+
 		await userEvent.keyboard('{Enter}');
+
 		expect(onSubmit).not.toHaveBeenCalled();
+
 		await userEvent.type(input, 'Vorstand');
+
 		expect(screen.queryByRole('option', { name: 'Create tag "Vorstand"' })).toBeNull();
+
 		await act(async () => {
 			pending.resolve({ tag: { id: 't9', name: 'Vorstand' } });
 			await pending.promise;
 		});
+
 		expect(input).not.toHaveAttribute('aria-busy');
 	});
 
@@ -307,6 +333,7 @@ describe(TagPicker, () => {
 		const input = screen.getByRole('combobox', { name: 'Tags' });
 		await userEvent.type(input, 'Vorstand');
 		await userEvent.click(screen.getByRole('option', { name: 'Create tag "Vorstand"' }));
+
 		await expect(
 			screen.findByText('Something went wrong. Please try again.'),
 		).resolves.toBeVisible();
@@ -335,14 +362,19 @@ describe(TagPicker, () => {
 		);
 		const input = screen.getByRole('combobox', { name: 'Tags' });
 		await userEvent.type(input, 'Vorstand{Enter}');
+
 		expect(onCreate).toHaveBeenCalledWith('Vorstand');
+
 		await userEvent.type(input, 'X9');
 		await userEvent.click(screen.getByRole('option', { name: 'X9' }));
+
 		expect(onChange).toHaveBeenLastCalledWith([...nine, 'x9']);
+
 		await act(async () => {
 			pending.resolve({ tag: { id: 't9', name: 'Vorstand' } });
 			await pending.promise;
 		});
+
 		expect(onChange).toHaveBeenLastCalledWith([...nine, 'x9']);
 		expect(onChange).not.toHaveBeenCalledWith(expect.arrayContaining(['t9']));
 	});
@@ -357,12 +389,14 @@ describe(TagPicker, () => {
 		});
 		await userEvent.type(screen.getByRole('combobox', { name: 'Tags' }), 'Vorstand');
 		await userEvent.click(screen.getByRole('option', { name: 'Create tag "Vorstand"' }));
+
 		await expect(screen.findByText('A team can have at most 200 tags.')).resolves.toBeVisible();
 	});
 
 	it('marks the input invalid and describes it with a server error', () => {
 		renderPicker({ error: 'A chosen tag no longer exists. Remove it and save again.' });
 		const input = screen.getByRole('combobox', { name: 'Tags' });
+
 		expect(input).toHaveAttribute('aria-invalid', 'true');
 		expect(input).toHaveAccessibleDescription(
 			'A chosen tag no longer exists. Remove it and save again.',
@@ -374,6 +408,7 @@ describe(TagPicker, () => {
 		renderPicker({ onChange, value: ['t1', 't2'] });
 		await userEvent.click(screen.getByRole('combobox', { name: 'Tags' }));
 		await userEvent.keyboard('{Escape}{Escape}');
+
 		expect(onChange).not.toHaveBeenCalled();
 	});
 
@@ -384,6 +419,7 @@ describe(TagPicker, () => {
 			options: [],
 			value: ['gone'],
 		});
+
 		expect(screen.getByText('Alt')).toBeVisible();
 		expect(screen.getByText('(deleted)')).toBeVisible();
 	});
@@ -396,7 +432,9 @@ describe(TagPicker, () => {
 		);
 		await userEvent.type(screen.getByRole('combobox', { name: 'Tags' }), 'Pre');
 		await userEvent.click(screen.getByRole('option', { name: 'Presse' }));
+
 		expect(onChange).toHaveBeenLastCalledWith(['t2']);
+
 		rerender(
 			<I18nextProvider i18n={i18n}>
 				{picker({
@@ -407,6 +445,7 @@ describe(TagPicker, () => {
 				})}
 			</I18nextProvider>,
 		);
+
 		expect(screen.getByText('Presse')).toBeVisible();
 		expect(screen.getByText('(deleted)')).toBeVisible();
 		expect(screen.getByRole('button', { name: 'Remove tag Presse' })).toBeVisible();
@@ -432,6 +471,7 @@ describe(TagPicker, () => {
 			pending.resolve({ tag: { id: 't9', name: 'Vorstand' } });
 			await pending.promise;
 		});
+
 		expect(other).toHaveFocus();
 	});
 
@@ -446,6 +486,7 @@ describe(TagPicker, () => {
 		const input = screen.getByRole('combobox', { name: 'Tags' });
 		await userEvent.type(input, 'Vorstand');
 		await userEvent.click(screen.getByRole('option', { name: 'Create tag "Vorstand"' }));
+
 		await expect(screen.findByText('A team can have at most 200 tags.')).resolves.toBeVisible();
 		expect(input).toHaveValue('Vorstand');
 	});

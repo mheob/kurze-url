@@ -53,6 +53,7 @@ describe(LinkQRCard, () => {
 		renderCard();
 
 		const preview = screen.getByRole('img', { name: "Preview of this link's QR code" });
+
 		expect(preview.getAttribute('src')).toContain('data:image/svg+xml,');
 	});
 
@@ -101,6 +102,7 @@ describe(LinkQRCard, () => {
 		fireEvent.change(screen.getByLabelText('Code colour'), { target: { value: '#003366' } });
 
 		const after = screen.getByRole('img').getAttribute('src');
+
 		expect(after).not.toBe(before);
 		expect(decodeURIComponent(assertNotNull(after))).toContain('#003366');
 		expect(onDownload).not.toHaveBeenCalled();
@@ -162,6 +164,7 @@ describe(LinkQRCard, () => {
 		await userEvent.clear(size);
 
 		const preview = screen.getByRole('img', { name: "Preview of this link's QR code" });
+
 		expect(Number(preview.getAttribute('width'))).toBeGreaterThan(0);
 		expect(Number(preview.getAttribute('height'))).toBeGreaterThan(0);
 

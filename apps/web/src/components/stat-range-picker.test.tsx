@@ -119,6 +119,7 @@ describe.each(TIMEZONE_CASES)('the range picker under %s', (_label, timezone) =>
 				window={THIRTY_DAYS}
 			/>,
 		);
+
 		expect(screen.getByRole('button', { name: '30 days' })).toHaveAttribute('aria-pressed', 'true');
 		expect(screen.getByRole('button', { name: '7 days' })).toHaveAttribute('aria-pressed', 'false');
 	});
@@ -160,6 +161,7 @@ describe.each(TIMEZONE_CASES)('the range picker under %s', (_label, timezone) =>
 				window={{ from: '2026-06-21', to: '2026-09-18' }}
 			/>,
 		);
+
 		// `formatDay` resolves English to `en-US`, which renders "Jun 21, 2026"
 		// (month, day, year) — observed by running the formatter directly,
 		// rather than the day-month-year order a literal might assume.
@@ -175,6 +177,7 @@ describe.each(TIMEZONE_CASES)('the range picker under %s', (_label, timezone) =>
 				window={THIRTY_DAYS}
 			/>,
 		);
+
 		expect(screen.getByText('Statistics are kept for 90 days.')).toBeInTheDocument();
 	});
 
@@ -248,6 +251,7 @@ describe.each(TIMEZONE_CASES)('the range picker under %s', (_label, timezone) =>
 		await user.click(screen.getByRole('button', { name: 'Choose dates' }));
 
 		await user.click(getDayButton('2026-09-10'));
+
 		// A half-finished range — one endpoint clicked, the other not yet
 		// chosen — must never reach `onChange`.
 		expect(onChange).not.toHaveBeenCalled();
@@ -305,6 +309,7 @@ describe.each(TIMEZONE_CASES)('the range picker under %s', (_label, timezone) =>
 			await user.click(screen.getByRole('button', { name: 'Choose dates' }));
 
 			const dayButton = getDayButton(isoDay);
+
 			// What axe compares the name against, pinned so a markup change that
 			// adds text to the cell cannot leave this asserting about the wrong word.
 			expect(dayButton.textContent).toBe(visibleNumber);
@@ -360,6 +365,7 @@ describe.each(TIMEZONE_CASES)('the range picker under %s', (_label, timezone) =>
 			await user.click(screen.getByRole('button', { name: 'Zeitraum wählen' }));
 
 			const dayButton = getDayButton(isoDay);
+
 			expect(dayButton.textContent).toBe(visibleNumber);
 			expect(dayButton).toHaveAccessibleName(
 				new RegExp(String.raw`\b${visibleNumber}\. September 2026\b`, 'u'),
@@ -412,6 +418,7 @@ describe.each(TIMEZONE_CASES)('the range picker under %s', (_label, timezone) =>
 			await user.click(screen.getByRole('button', { name: trigger }));
 
 			const headers = [...document.querySelectorAll<HTMLTableCellElement>('table thead th')];
+
 			// oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- `HTMLTableCellElement` is a DOM lib type, not one this codebase declares.
 			expect(headers.map((header) => header.getAttribute('aria-label'))).toStrictEqual(names);
 			// oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- `HTMLTableCellElement` is a DOM lib type, not one this codebase declares.

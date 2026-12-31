@@ -198,6 +198,7 @@ describe('the audit log page', () => {
 		);
 
 		const results = await axe.run(document.body);
+
 		expect(results.violations).toStrictEqual([]);
 	});
 
@@ -214,6 +215,7 @@ describe('the audit log page', () => {
 		expect(screen.getByLabelText('Entity')).toBeInTheDocument();
 
 		const results = await axe.run(document.body);
+
 		expect(results.violations).toStrictEqual([]);
 	});
 
@@ -226,6 +228,7 @@ describe('the audit log page', () => {
 		await screen.findByRole('heading', { level: 2, name: 'This part of the team is for admins' });
 
 		const results = await axe.run(document.body);
+
 		expect(results.violations).toStrictEqual([]);
 	});
 });

@@ -127,6 +127,7 @@ describe('the link page', () => {
 			renderPage('viewer');
 
 			const destination = await screen.findByLabelText('Destination URL');
+
 			expect(destination).toBeDisabled();
 			expect(destination).toHaveValue('https://example.org/sommerfest');
 			expect(screen.getByLabelText('Short path')).toBeDisabled();
@@ -156,6 +157,7 @@ describe('the link page', () => {
 			renderPage('viewer');
 
 			await screen.findByLabelText('Destination URL');
+
 			expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
 			expect(screen.queryByRole('heading', { name: 'Delete link' })).not.toBeInTheDocument();
 		});
@@ -209,6 +211,7 @@ describe('the link page', () => {
 			});
 
 			const notice = await screen.findByRole('region', { name: 'Suspected phishing site' });
+
 			// The page's first job for a blocked link is to say so, ahead of the
 			// statistics link and the cards.
 			expect(screen.getByRole('heading', { level: 1, name: 'Details' }).nextElementSibling).toBe(
@@ -227,6 +230,7 @@ describe('the link page', () => {
 
 			const notice = await screen.findByRole('region', { name: 'Possibly harmful software' });
 			const destination = screen.getByLabelText('Destination URL');
+
 			expect(destination).toBeEnabled();
 			// Above the form, not only somewhere on the page.
 			expect(notice.compareDocumentPosition(destination)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);

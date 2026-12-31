@@ -40,6 +40,7 @@ describe(CopyButton, () => {
 		renderWith('https://kurze.url/abc123');
 
 		const liveRegion = document.querySelector('[aria-live="polite"]');
+
 		expect(liveRegion).not.toBeNull();
 		expect(liveRegion).toHaveTextContent('');
 

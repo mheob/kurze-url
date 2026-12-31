@@ -54,6 +54,7 @@ function renderWith(currentTeamSlug: string): ReturnType<typeof render> {
 describe(TeamSwitcher, () => {
 	it('labels itself with the switcher name', async () => {
 		renderWith('verein-a');
+
 		await expect(screen.findByRole('group', { name: 'Teams' })).resolves.toBeInTheDocument();
 	});
 
@@ -62,6 +63,7 @@ describe(TeamSwitcher, () => {
 		// what a visitor sees before opening it, and what the other two tests
 		// below open by clicking.
 		renderWith('verein-b');
+
 		await expect(screen.findByRole('button', { name: 'Verein B' })).resolves.toBeInTheDocument();
 	});
 
@@ -85,6 +87,7 @@ describe(TeamSwitcher, () => {
 		renderWith('verein-a');
 		await userEvent.click(await screen.findByRole('button', { name: 'Verein A' }));
 		await userEvent.click(await screen.findByRole('menuitem', { name: 'Verein B' }));
+
 		expect(document.cookie).toContain('team=verein-b');
 	});
 });

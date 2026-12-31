@@ -33,6 +33,7 @@ describe(remapTagGoneFailure, () => {
 			{ fields: { tag_ids: 'no tag x in this team' }, kind: 'fields' },
 			{ queryClient: { invalidateQueries }, tagGoneMessage: 'gone', teamId: 'team-a' },
 		);
+
 		expect(out).toStrictEqual({ fields: { tag_ids: 'gone' }, kind: 'fields' });
 		expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['tags', 'team-a'] });
 	});
@@ -43,6 +44,7 @@ describe(remapTagGoneFailure, () => {
 			{ fields: { destination_url: 'required', tag_ids: 'no tag x in this team' }, kind: 'fields' },
 			{ queryClient: { invalidateQueries }, tagGoneMessage: 'gone', teamId: 'team-a' },
 		);
+
 		expect(out).toStrictEqual({
 			fields: { destination_url: 'required', tag_ids: 'gone' },
 			kind: 'fields',
@@ -52,6 +54,7 @@ describe(remapTagGoneFailure, () => {
 	it('passes every other failure through untouched', () => {
 		const invalidateQueries = invalidateSpy();
 		const failure = { kind: 'unknown' } as const;
+
 		expect(
 			remapTagGoneFailure(failure, {
 				queryClient: { invalidateQueries },
@@ -65,6 +68,7 @@ describe(remapTagGoneFailure, () => {
 	it('leaves a fields failure that does not name tag_ids untouched, and does not refetch', () => {
 		const invalidateQueries = invalidateSpy();
 		const failure = { fields: { destination_url: 'required' }, kind: 'fields' } as const;
+
 		expect(
 			remapTagGoneFailure(failure, {
 				queryClient: { invalidateQueries },

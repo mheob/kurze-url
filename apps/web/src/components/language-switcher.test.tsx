@@ -17,11 +17,13 @@ function renderWith(language: 'en' | 'de') {
 describe(LanguageSwitcher, () => {
 	it('labels itself in the active language', () => {
 		renderWith('de');
+
 		expect(screen.getByRole('group', { name: 'Sprache' })).toBeInTheDocument();
 	});
 
 	it('marks the active language as pressed', () => {
 		renderWith('de');
+
 		expect(screen.getByRole('button', { name: 'Deutsch' })).toHaveAttribute('aria-pressed', 'true');
 		expect(screen.getByRole('button', { name: 'Englisch' })).toHaveAttribute(
 			'aria-pressed',
@@ -32,6 +34,7 @@ describe(LanguageSwitcher, () => {
 	it('writes the cookie when another language is chosen', async () => {
 		renderWith('en');
 		await userEvent.click(screen.getByRole('button', { name: 'German' }));
+
 		expect(document.cookie).toContain('lang=de');
 	});
 });

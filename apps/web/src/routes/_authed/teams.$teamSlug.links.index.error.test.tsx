@@ -82,6 +82,7 @@ describe(LinksError, () => {
 		const { router } = renderWith({ status: 401 });
 
 		await expect(screen.findByText('login page marker')).resolves.toBeInTheDocument();
+
 		await waitFor(() => {
 			expect(router.state.location.pathname).toBe('/login');
 		});

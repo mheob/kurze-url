@@ -453,6 +453,7 @@ for (const suffix of AUTHENTICATED_PATHS) {
 			// The edit form has no `<h1>` naming the link's own short URL, so a
 			// re-nesting regression fails here, not just in this crawl below.
 			await page.goto(path);
+
 			await expect(page.getByRole('heading', { level: 1, name: stats.shortUrl })).toBeVisible();
 		}
 
@@ -559,6 +560,7 @@ for (const suffix of AUTHENTICATED_PATHS) {
 				const toggle = crawlPage.locator('table tbody tr').first().getByRole('button');
 				await waitForHydration(toggle);
 				await toggle.click();
+
 				await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 			};
 		}

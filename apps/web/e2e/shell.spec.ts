@@ -34,9 +34,11 @@ test('keeps the theme across a reload', async ({ page }) => {
 	const toggle = page.getByRole('button', { name: /dark mode|dunklen Modus/u });
 	await waitForHydration(toggle);
 	await toggle.click();
+
 	await expect(page.locator('html')).toHaveClass(/dark/u);
 
 	await page.reload();
+
 	await expect(page.locator('html')).toHaveClass(/dark/u);
 });
 
@@ -95,12 +97,14 @@ test('serves a real chunk as immutable, and not its source map', async ({ reques
 	if (chunk === undefined) throw new Error('/login references no /assets/*.js chunk');
 
 	const response = await request.get(chunk);
+
 	expect(response.status()).toBe(200);
 	expect(response.headers()['cache-control']).toContain('immutable');
 
 	// Sentry uploads the client maps and deletes them before deployment, so the
 	// map is a missing file like any other: a 404, not cached as immutable.
 	const map = await request.get(`${chunk}.map`);
+
 	expect(map.status()).toBe(404);
 	expect(map.headers()['cache-control'] ?? '').not.toContain('immutable');
 	expect(await map.text()).not.toContain('"mappings"');

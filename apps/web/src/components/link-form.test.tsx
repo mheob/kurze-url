@@ -88,6 +88,7 @@ describe(LinkForm, () => {
 
 	it('does not warn for 302', () => {
 		renderForm({ onSubmit: vi.fn<(values: LinkFormValues) => void>() });
+
 		expect(screen.queryByRole('note')).not.toBeInTheDocument();
 	});
 
@@ -99,6 +100,7 @@ describe(LinkForm, () => {
 		renderForm({ onSubmit: vi.fn<(values: LinkFormValues) => void>() });
 		const select = screen.getByLabelText(/redirect|weiterleitung/iu);
 		const region = liveRegionOf(select);
+
 		expect(region).toBeEmptyDOMElement();
 
 		await userEvent.selectOptions(select, '301');
@@ -113,6 +115,7 @@ describe(LinkForm, () => {
 			fieldErrors: { destination_url: 'must be https' },
 			onSubmit: vi.fn<(values: LinkFormValues) => void>(),
 		});
+
 		expect(screen.getByLabelText(/destination|ziel/iu)).toHaveAccessibleDescription(
 			/must be https/u,
 		);
@@ -126,6 +129,7 @@ describe(LinkForm, () => {
 			fieldErrors: { expires_at: 'must be in the future' },
 			onSubmit: vi.fn<(values: LinkFormValues) => void>(),
 		});
+
 		expect(screen.getByLabelText(/expires|läuft ab/iu)).toHaveAccessibleDescription(
 			/must be in the future/u,
 		);
@@ -156,11 +160,13 @@ describe(LinkForm, () => {
 			fieldErrors: { destination_url: 'must be https' },
 			onSubmit: vi.fn<(values: LinkFormValues) => void>(),
 		});
+
 		expect(screen.getByLabelText(/destination|ziel/iu)).toHaveAttribute('aria-invalid', 'true');
 	});
 
 	it('does not mark a field invalid when it has no error', () => {
 		renderForm({ onSubmit: vi.fn<(values: LinkFormValues) => void>() });
+
 		expect(screen.getByLabelText(/destination|ziel/iu)).not.toHaveAttribute('aria-invalid');
 	});
 
@@ -172,6 +178,7 @@ describe(LinkForm, () => {
 			fieldErrors: { destination_url: 'must be https' },
 			onSubmit: vi.fn<(values: LinkFormValues) => void>(),
 		});
+
 		expect(screen.getByRole('alert')).toHaveTextContent('must be https');
 	});
 
@@ -182,6 +189,7 @@ describe(LinkForm, () => {
 			fieldErrors: { some_future_field: 'not allowed' },
 			onSubmit: vi.fn<(values: LinkFormValues) => void>(),
 		});
+
 		expect(screen.getByRole('alert')).toHaveTextContent('not allowed');
 	});
 
@@ -192,6 +200,7 @@ describe(LinkForm, () => {
 		'shows the slug placeholder saying one will be generated on the create form, which has %s',
 		(_name: string, initial: Partial<LinkFormValues> | undefined) => {
 			renderForm({ initial, onSubmit: vi.fn<(values: LinkFormValues) => void>() });
+
 			expect(screen.getByLabelText(/short path|kurzpfad/iu)).toHaveAttribute(
 				'placeholder',
 				'Leave empty and one will be generated',
@@ -207,6 +216,7 @@ describe(LinkForm, () => {
 			initial: { destination_url: 'https://example.org/sommerfest', slug: 'sommerfest' },
 			onSubmit: vi.fn<(values: LinkFormValues) => void>(),
 		});
+
 		expect(screen.getByLabelText(/short path|kurzpfad/iu)).toHaveAttribute(
 			'placeholder',
 			'Leave empty to keep the current path',
@@ -250,6 +260,7 @@ describe(LinkForm, () => {
 	it('omits the picker when there is nothing to pick', () => {
 		// A select with one option is furniture.
 		renderForm({ domains: [], onSubmit: vi.fn<(values: LinkFormValues) => void>() });
+
 		expect(screen.queryByLabelText(/domain/iu)).not.toBeInTheDocument();
 	});
 
@@ -257,6 +268,7 @@ describe(LinkForm, () => {
 		// The edit route (Task 11) and any other caller that doesn't yet know
 		// about domains must keep getting today's furniture-free form.
 		renderForm({ onSubmit: vi.fn<(values: LinkFormValues) => void>() });
+
 		expect(screen.queryByLabelText(/domain/iu)).not.toBeInTheDocument();
 	});
 
@@ -264,6 +276,7 @@ describe(LinkForm, () => {
 		const onSubmit = vi.fn<(values: LinkFormValues) => void>();
 		renderForm({ folders: [{ id: 'f1', name: 'Sommerfest' }], onSubmit });
 		const select = screen.getByRole('combobox', { name: 'Folder' });
+
 		expect(
 			within(select)
 				.getAllByRole('option')
@@ -284,6 +297,7 @@ describe(LinkForm, () => {
 			folders: [],
 			onSubmit: vi.fn<(values: LinkFormValues) => void>(),
 		});
+
 		expect(screen.getByText('No folders yet. Create them on the Folders page.')).toBeVisible();
 	});
 
@@ -293,6 +307,7 @@ describe(LinkForm, () => {
 			folders: [{ id: 'f1', name: 'Sommerfest' }],
 			onSubmit: vi.fn<(values: LinkFormValues) => void>(),
 		});
+
 		expect(screen.getByRole('combobox', { name: 'Folder' })).toHaveAccessibleDescription(
 			'This folder no longer exists.',
 		);
@@ -300,6 +315,7 @@ describe(LinkForm, () => {
 
 	it('omits the folder field when no folders prop is passed at all', () => {
 		renderForm({ onSubmit: vi.fn<(values: LinkFormValues) => void>() });
+
 		expect(screen.queryByRole('combobox', { name: 'Folder' })).not.toBeInTheDocument();
 	});
 
@@ -318,6 +334,7 @@ describe(LinkForm, () => {
 			onSubmit,
 		});
 		const select = screen.getByRole('combobox', { name: 'Folder' });
+
 		expect(select).toHaveValue('f0');
 		expect(
 			within(select)
@@ -339,6 +356,7 @@ describe(LinkForm, () => {
 			initial: { folder_id: 'f1' },
 			onSubmit: vi.fn<(values: LinkFormValues) => void>(),
 		});
+
 		expect(screen.queryByText('Deleted folder')).not.toBeInTheDocument();
 	});
 
@@ -356,6 +374,7 @@ describe(LinkForm, () => {
 
 	it('omits the tags field when no tags prop is passed at all', () => {
 		renderForm({ onSubmit: vi.fn<(values: LinkFormValues) => void>() });
+
 		expect(screen.queryByRole('combobox', { name: 'Tags' })).not.toBeInTheDocument();
 	});
 
@@ -376,6 +395,7 @@ describe(LinkForm, () => {
 			tags: teamTags,
 			tagsLoaded: true,
 		});
+
 		expect(screen.getByRole('combobox', { name: 'Tags' })).toHaveAccessibleDescription(
 			'A chosen tag no longer exists. Remove it and save again.',
 		);
@@ -392,6 +412,7 @@ describe(LinkForm, () => {
 			tagsLoaded: true,
 		});
 		await userEvent.type(screen.getByRole('combobox', { name: 'Tags' }), 'Vorstand');
+
 		expect(screen.queryByRole('option', { name: /create tag/iu })).toBeNull();
 	});
 
@@ -405,9 +426,11 @@ describe(LinkForm, () => {
 
 		await userEvent.type(screen.getByRole('combobox', { name: 'Tags' }), 'Vorstand');
 		await userEvent.click(screen.getByRole('option', { name: 'Create tag "Vorstand"' }));
+
 		await expect(
 			screen.findByRole('button', { name: 'Remove tag Vorstand' }),
 		).resolves.toBeInTheDocument();
+
 		await userEvent.type(screen.getByLabelText(/destination|ziel/iu), 'https://example.org/');
 		await userEvent.click(screen.getByRole('button', { name: /save/iu }));
 
@@ -431,6 +454,7 @@ describe(LinkForm, () => {
 		expect(screen.getByText('Jugend')).toBeVisible();
 		expect(screen.getByText('Presse')).toBeVisible();
 		expect(screen.queryByText('(deleted)')).not.toBeInTheDocument();
+
 		await userEvent.click(screen.getByRole('button', { name: /save/iu }));
 
 		expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ tag_ids: ['t1', 't2'] }));
@@ -444,6 +468,7 @@ describe(LinkForm, () => {
 			tags: teamTags,
 			tagsLoaded: true,
 		});
+
 		expect(screen.getByText('Altpapier')).toBeVisible();
 		expect(screen.getAllByText('(deleted)')).toHaveLength(1);
 	});
@@ -469,9 +494,11 @@ describe(LinkForm, () => {
 			renderForm({ initial: saved, onSubmit: vi.fn<(values: LinkFormValues) => void>() });
 
 			await typeSlug('herbstfest');
+
 			expect(screen.getByText(warning)).toBeVisible();
 
 			await typeSlug('sommerfest');
+
 			expect(screen.queryByText(warning)).not.toBeInTheDocument();
 		});
 
@@ -540,6 +567,7 @@ describe(LinkForm, () => {
 			renderForm({ initial: saved, onSubmit: vi.fn<(values: LinkFormValues) => void>() });
 			const slug = screen.getByLabelText('Short path');
 			const region = liveRegionOf(slug);
+
 			expect(region).toBeEmptyDOMElement();
 
 			await typeSlug('herbstfest');
@@ -586,6 +614,7 @@ describe(LinkForm, () => {
 				onSubmit: vi.fn<(values: LinkFormValues) => void>(),
 				readOnly: true,
 			});
+
 			expect(screen.queryByText(warning)).not.toBeInTheDocument();
 
 			fireEvent.change(screen.getByLabelText('Short path'), { target: { value: 'herbstfest' } });
@@ -659,6 +688,7 @@ describe(LinkForm, () => {
 			renderReadOnly();
 
 			const checkbox = screen.getByRole('checkbox', { name: 'Count clicks for this link' });
+
 			expect(checkbox).toBeChecked();
 			expect(checkbox).toHaveAttribute('aria-disabled', 'true');
 			// A disabled fieldset does not take this `span` out of the tab order in a
@@ -682,9 +712,12 @@ describe(LinkForm, () => {
 			expect(screen.getByText('Jugend')).toBeVisible();
 			expect(screen.getByText('Presse')).toBeVisible();
 			expect(screen.getByRole('combobox', { name: 'Tags' })).toBeDisabled();
+
 			// Every button left on the form is a chip's remove button, and each is disabled.
 			const buttons = screen.getAllByRole('button');
+
 			expect(buttons).toHaveLength(2);
+
 			for (const button of buttons) expect(button).toBeDisabled();
 		});
 
@@ -708,6 +741,7 @@ describe(LinkForm, () => {
 			renderReadOnly();
 
 			await userEvent.tab();
+
 			expect(document.body).toHaveFocus();
 		});
 
@@ -735,6 +769,7 @@ describe(LinkForm, () => {
 			expect(screen.queryByText(/No folders yet/u)).not.toBeInTheDocument();
 
 			await userEvent.tab();
+
 			expect(document.body).toHaveFocus();
 		});
 
@@ -758,6 +793,7 @@ describe(LinkForm, () => {
 			renderForm({ initial: stored, onSubmit });
 
 			expect(screen.getByLabelText('Destination URL')).toBeEnabled();
+
 			await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
 			expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ slug: 'sommerfest' }));
@@ -809,7 +845,9 @@ describe(LinkForm, () => {
 
 			expect(screen.queryByText('Altpapier')).not.toBeInTheDocument();
 			expect(save).toHaveFocus();
+
 			await userEvent.click(save);
+
 			expect(onSubmit).toHaveBeenLastCalledWith(expect.objectContaining(after));
 		});
 
@@ -823,6 +861,7 @@ describe(LinkForm, () => {
 			const slug = screen.getByLabelText('Short path');
 			await userEvent.clear(slug);
 			await userEvent.type(slug, 'herbstfest');
+
 			expect(screen.getByText(warning)).toBeVisible();
 
 			rerender(form({ ...after, slug: 'herbstfest' }, 'v2', onSubmit));
@@ -832,6 +871,7 @@ describe(LinkForm, () => {
 
 			await userEvent.clear(slug);
 			await userEvent.type(slug, 'sommerfest');
+
 			expect(screen.getByText(warning)).toBeVisible();
 		});
 

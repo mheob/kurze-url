@@ -27,6 +27,7 @@ function renderWithI18n(
 describe(LinkScanNotice, () => {
 	it('renders nothing for a link that is not blocked', () => {
 		const { container } = renderWithI18n(<LinkScanNotice state="active" />);
+
 		expect(container).toBeEmptyDOMElement();
 	});
 
@@ -36,6 +37,7 @@ describe(LinkScanNotice, () => {
 		const { container } = renderWithI18n(
 			<LinkScanNotice scan={flaggedScan(['MALWARE'])} state="active" />,
 		);
+
 		expect(container).toBeEmptyDOMElement();
 	});
 
@@ -197,6 +199,7 @@ describe(LinkScanNotice, () => {
 					state="flagged"
 				/>,
 			);
+
 			expect(screen.getByRole('region', { name: 'Possibly harmful software' })).toBeInTheDocument();
 
 			act(() => {
