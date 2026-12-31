@@ -154,9 +154,10 @@ func (d Deps) resolveFromDatabase(
 	// The lookup script had no link id to deduplicate against on a miss, so
 	// the visitor is recorded here instead — unless the link is password
 	// protected, in which case the click (and its uniqueness) is only ever
-	// recorded once the password verifies.
+	// recorded once the password verifies, or its click counting is off, in
+	// which case no visitor hash may be stored at all.
 	var unique bool
-	if !resolved.HasPassword {
+	if resolved.AnalyticsEnabled && !resolved.HasPassword {
 		unique, err = d.Cache.MarkUniqueVisit(ctx, resolved.ID.String(), day, visitor, d.Config.UniqueVisitorTTL)
 		if err != nil {
 			// Warn for the same reason as the cache write above: during a

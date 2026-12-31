@@ -62,6 +62,44 @@ func TestLookupReturnsThePutLinkAndCountsTheFirstVisitAsUnique(t *testing.T) {
 	require.True(t, nextDay.UniqueVisit, "the same visitor on a new day is unique again")
 }
 
+func TestLookupStoresNoVisitorWhenAnalyticsAreDisabled(t *testing.T) {
+	ctx := context.Background()
+	client := newTestClient(t)
+	key := link.CacheKey("short.test", "uncounted")
+	uncounted := sample()
+	uncounted.AnalyticsEnabled = false
+
+	require.NoError(t, client.PutLink(ctx, key, uncounted, time.Hour))
+
+	got, err := client.LookupForRedirect(ctx, key, "visitor-a", "2026-09-02", time.Hour)
+	require.NoError(t, err)
+	require.True(t, got.Found)
+	require.Equal(t, uncounted, got.Link)
+	require.False(t, got.UniqueVisit)
+
+	exists, err := client.Raw().Exists(ctx,
+		client.Key(link.UniqueSetPrefix+uncounted.ID.String()+":2026-09-02")).Result()
+	require.NoError(t, err)
+	require.Zero(t, exists, "a link that is not counted must leave no visitor hash in Redis")
+}
+
+// The script finds the analytics setting by searching the cached JSON, so a
+// destination that spells the same text must not switch counting off.
+func TestLookupIsNotFooledByADestinationNamingTheAnalyticsField(t *testing.T) {
+	ctx := context.Background()
+	client := newTestClient(t)
+	key := link.CacheKey("short.test", "tricky")
+	tricky := sample()
+	tricky.DestinationURL = `https://example.org/?q="analytics_enabled":false`
+
+	require.NoError(t, client.PutLink(ctx, key, tricky, time.Hour))
+
+	got, err := client.LookupForRedirect(ctx, key, "visitor-a", "2026-09-02", time.Hour)
+	require.NoError(t, err)
+	require.Equal(t, tricky, got.Link)
+	require.True(t, got.UniqueVisit)
+}
+
 func TestLookupReportsNegativeCache(t *testing.T) {
 	ctx := context.Background()
 	client := newTestClient(t)

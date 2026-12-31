@@ -28,7 +28,10 @@ type Cached struct {
 	State          string     `json:"state"`
 	ExpiresAt      *time.Time `json:"expires_at,omitempty"`
 	HasPassword    bool       `json:"has_password"`
-	// AnalyticsEnabled false means this link records no clicks at all.
+	// AnalyticsEnabled false means this link records no clicks at all and
+	// stores no visitor hash. lua/redirect_lookup.lua searches the encoded
+	// JSON for this field, so its name must stay in sync and it must never
+	// become omitempty.
 	AnalyticsEnabled bool `json:"analytics_enabled"`
 }
 

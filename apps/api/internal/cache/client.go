@@ -180,7 +180,8 @@ type Lookup struct {
 	NegativelyCached bool
 	Link             link.Cached
 	// UniqueVisit is true when this visitor hash had not been seen for this
-	// link today. Meaningless unless Found is true.
+	// link today. Always false for a link that has a password or whose click
+	// counting is off. Meaningless unless Found is true.
 	UniqueVisit bool
 }
 

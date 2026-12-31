@@ -1,5 +1,5 @@
--- Reads the cached link and, when one is present and unprotected, records the
--- visitor in the link's daily unique-visitor set — in a single Redis command,
+-- Reads the cached link and, when one is present, counted and unprotected,
+-- records the visitor in its daily unique-visitor set — in a single Redis command,
 -- because the free tier's command budget is the binding constraint on the
 -- redirect path.
 --
@@ -13,6 +13,11 @@
 -- verifies, on a separate path — marking the visitor unique here would
 -- consume their uniqueness before that path runs, so the flag makes this
 -- script skip the SADD/EXPIRE entirely and report the visit as not unique.
+--
+-- A link whose click counting is off must leave no visitor hash behind either.
+-- That setting has no flag of its own: it is found as plain text in the JSON,
+-- so entries cached before this check existed are honoured too. A destination
+-- cannot fake the match, because JSON escapes the quotes inside a string.
 --
 -- KEYS[1] link cache key
 -- ARGV[1] unique-visitor set prefix
@@ -42,6 +47,10 @@ end
 
 local hasPassword = string.sub(cached, sep1 + 1, sep2 - 1)
 if hasPassword == '1' then
+  return { cached, 0 }
+end
+
+if string.find(cached, '"analytics_enabled":false', sep2 + 1, true) then
   return { cached, 0 }
 end
 

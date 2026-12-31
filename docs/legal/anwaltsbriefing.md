@@ -53,7 +53,7 @@ Für die Einordnung wichtig:
 - Beide Kennungen sind mit einem geheimen Schlüssel gebildete Hashwerte (HMAC-SHA-256). Der Schlüssel ist dauerhaft derselbe; bei der Besucherkennung wechselt täglich das eingerechnete Datum. Wer den Schlüssel hat, könnte während der Speicherdauer prüfen, ob eine bekannte IP-Adresse mit bekannter Browserkennung einen Link aufgerufen hat. Das Projekt geht deshalb von Pseudonymisierung aus, nicht von Anonymität.
 - Die Merkmale werden getrennt summiert, nie kombiniert. Eine Liste einzelner Klicks gibt es nicht. Bei sehr wenigen Klicks kann eine Tagessumme trotzdem auf einer einzelnen Person beruhen.
 - Das Land liefert der Hoster Vercel mit der Anfrage; ein weiterer Geolokalisierungsdienst wird nicht abgefragt.
-- Der Verein kann die Klickzählung je Link abschalten. Dann entstehen keine Tagessummen. Die 25-Stunden-Kennung wird bei Links ohne Passwort nach heutigem Stand trotzdem gebildet und gespeichert.
+- Der Verein kann die Klickzählung je Link abschalten. Dann entstehen ab diesem Zeitpunkt keine neuen Tagessummen, und die 25-Stunden-Kennung wird für diesen Link nicht mehr gespeichert. Bereits gespeicherte Kennungen laufen nach rund 25 Stunden ab, bestehende Tagessummen nach 90 Tagen.
 
 ### Cookies
 
