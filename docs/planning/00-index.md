@@ -46,10 +46,10 @@ Findings from research that actually changed a decision, rather than just confir
 Carried into implementation as explicit open items — all also listed in `AGENTS.md`:
 
 1. `audit_log.action` taxonomy.
-2. Alert notification channel (email vs. webhook), and with it the Redis command budget the redirect rate limit provably cannot defend.
+2. Alert notification channel (decided 2026-12-31: email), and with it the Redis command budget the redirect rate limit provably cannot defend.
 3. Legal texts, plus three flagged questions for a lawyer (interstitial-page Impressum; controller role for click analytics; whether a Safe Browsing hash prefix of a destination URL is personal data).
-4. `public.profile` table — only if the frontend needs it.
-5. Notification for the "existing user added to a second team" path.
+4. `public.profile` table — decided 2026-12-31: not needed (`docs/decisions/members-and-alerts.md`).
+5. Notification for the "existing user added to a second team" path — decided 2026-12-31: none for now (same file).
 
 ## Next step
 

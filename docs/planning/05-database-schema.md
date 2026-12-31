@@ -237,6 +237,6 @@ Added 2026-09-07/08 (see `docs/superpowers/specs/2026-09-07-team-slug-urls-desig
 
 ## Not yet decided / to revisit
 
-- Whether `public.profile` (synced from `auth.users`) is needed now or can wait until the frontend actually needs app-specific display fields.
+- ~~Whether `public.profile` is needed now.~~ Decided 2026-12-31: no (`docs/decisions/members-and-alerts.md`).
 - Exact set of `action` values for `audit_log` — will fall out naturally once the API endpoints (next planning topic) are defined, since each mutating endpoint should log one.
 - Reflect the password-protected-link redirect-flow branch in `01-architecture.md`'s core redirect flow description (currently only describes the cache-hit/cache-miss happy path).

@@ -149,5 +149,5 @@ Every team response body — `POST`, `GET`, and `PATCH /v1/teams/{team_id}` alik
 ## Not yet decided / to revisit
 
 - The exact `audit_log.action` value taxonomy (carried over from `05-database-schema.md`) — falls out directly from this endpoint list now that it exists (one action per mutating endpoint).
-- Notification mechanism for "you were added to a team" when the direct-add path (existing user, no invite email) is taken — flagged above, no system decided yet.
+- Notification mechanism for "you were added to a team" when the direct-add path (existing user, no invite email) is taken — flagged above. Decided 2026-12-31: no notification for now (`docs/decisions/members-and-alerts.md`).
 - Repo structure & tooling (next planning topic) — will settle where the generated TypeScript client actually lives relative to the frontend package.
