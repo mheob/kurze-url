@@ -90,9 +90,9 @@ jobs:
             exit 1
           fi
 
-      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
-          version: v2.15.0
+          version: v2.16.0
           working-directory: apps/cli
 
       # go.mod and go.sum are what the release build and every contributor's
@@ -195,14 +195,14 @@ jobs:
       - name: goreleaser check
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
-          version: v2.20.3
+          version: v2.20.7
           workdir: apps/cli
           args: check
 
       - name: goreleaser snapshot
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
-          version: v2.20.3
+          version: v2.20.7
           workdir: apps/cli
           args: release --snapshot --clean
 

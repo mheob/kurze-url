@@ -38,14 +38,13 @@ const preview: Preview = {
 	decorators: [withPreferences],
 	globalTypes: {
 		language: {
-			defaultValue: 'en',
 			toolbar: { items: ['en', 'de'], title: 'Language' },
 		},
 		theme: {
-			defaultValue: 'light',
 			toolbar: { items: ['light', 'dark'], title: 'Theme' },
 		},
 	},
+	initialGlobals: { language: 'en', theme: 'light' },
 	parameters: { a11y: { test: 'error' } },
 };
 

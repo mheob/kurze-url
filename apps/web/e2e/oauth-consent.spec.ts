@@ -243,10 +243,9 @@ async function decide(
  */
 const test = authTest.extend<{ signedIn: undefined }>({
 	signedIn: [
-		async ({ team }, use) => {
-			// Requested for its side effect (the user, its session cookies and its team); nothing here
-			// reads the team itself.
-			void team;
+		// Requested for its side effect (the user, its session cookies and its team); nothing here
+		// reads the team itself.
+		async ({ team: _team }, use) => {
 			await use(undefined);
 		},
 		{ auto: true },
