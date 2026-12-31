@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
@@ -403,6 +405,37 @@ func TestUpdateLinkChangesTheDestinationAndInvalidatesTheCache(t *testing.T) {
 	_, err := f.deps.Cache.Raw().Get(ctx, f.deps.Cache.Key(cacheKey)).Result()
 	require.Error(t, err,
 		"a 302 promises destination changes take effect immediately, not after LinkCacheTTL")
+}
+
+func TestUpdateLinkTurningCountingOffStopsStoringVisitorsOnTheNextRedirect(t *testing.T) {
+	f := newTenancyFixture(t)
+	created := f.createLink(t, "nicht-zaehlen", "https://example.org/x")
+
+	visit := func(ip string) {
+		req := httptest.NewRequest(http.MethodGet, "/"+created.Slug, nil)
+		req.Host = created.Hostname
+		req.RemoteAddr = ip + ":5555"
+		rec := httptest.NewRecorder()
+		r := chi.NewRouter()
+		r.Get("/{slug}", f.deps.HandleRedirect)
+		r.ServeHTTP(rec, req)
+		require.Equal(t, http.StatusFound, rec.Code)
+	}
+
+	visit("203.0.113.10")
+	sets := visitorSets(t, f.deps.Cache, created.ID)
+	require.Len(t, sets, 1, "a counted link stores the visitor")
+
+	rec := f.do(t, f.members[authz.RoleEditor], http.MethodPatch, "/v1/links/"+created.ID.String(),
+		map[string]any{"analytics_enabled": false})
+	require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
+
+	visit("203.0.113.11") // cache miss: the update invalidated the entry
+	visit("203.0.113.12") // cache hit
+
+	count, err := f.deps.Cache.Raw().SCard(context.Background(), sets[0]).Result()
+	require.NoError(t, err)
+	require.EqualValues(t, 1, count, "no visitor may be added once counting is off")
 }
 
 func TestUpdateLinkChangingTheSlugInvalidatesBothKeys(t *testing.T) {

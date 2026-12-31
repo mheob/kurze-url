@@ -8,8 +8,10 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
+	"github.com/mheob/kurze-url/apps/api/internal/cache"
 	"github.com/mheob/kurze-url/apps/api/internal/link"
 )
 
@@ -173,6 +175,26 @@ func TestRedirectRecordsNothingWhenAnalyticsAreDisabledForTheLink(t *testing.T) 
 	require.NoError(t, f.deps.Recorder.Flush(context.Background()))
 
 	require.Empty(t, *f.rows, "a link with analytics disabled must record no click at all")
+}
+
+// visitorSets lists the unique-visitor sets Redis holds for a link, whatever
+// the day. An empty result means no visitor hash is stored for it.
+func visitorSets(t *testing.T, client *cache.Client, linkID uuid.UUID) []string {
+	t.Helper()
+	keys, err := client.Raw().Keys(context.Background(),
+		client.Key(link.UniqueSetPrefix+linkID.String()+":*")).Result()
+	require.NoError(t, err)
+	return keys
+}
+
+func TestRedirectStoresNoVisitorHashWhenAnalyticsAreDisabledForTheLink(t *testing.T) {
+	f := newFixture(t, analyticsDisabled())
+
+	require.Equal(t, http.StatusFound, get(t, f, "/hello", nil).Code)
+	require.Empty(t, visitorSets(t, f.deps.Cache, f.linkID), "cache miss")
+
+	require.Equal(t, http.StatusFound, get(t, f, "/hello", nil).Code)
+	require.Empty(t, visitorSets(t, f.deps.Cache, f.linkID), "cache hit")
 }
 
 func TestRedirectRateLimitsPerClientIP(t *testing.T) {
