@@ -56,6 +56,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       js: ${{ steps.filter.outputs.js }}
+      code: ${{ steps.filter.outputs.code }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,23 +64,36 @@ jobs:
 
       - id: filter
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          # On a pull request HEAD is GitHub's merge commit, and its first parent
+          # is the main it was merged into. The event's base.sha can lag behind
+          # that, which counts other people's merged changes as this one's.
+          BASE_SHA: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         run: |
           # Fail towards running the checks when the base is unknown.
           if [ -z "$BASE_SHA" ] \
             || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] \
             || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             echo "js=true" >> "$GITHUB_OUTPUT"
+            echo "code=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          # oxfmt also formats Markdown, JSON and YAML, so the format check is
-          # relevant well beyond the TypeScript sources.
-          if git diff --name-only "$BASE_SHA" HEAD \
-            | grep -qE '(\.(ts|tsx|js|jsx|json|md|ya?ml)$|^pnpm-lock\.yaml$|^pnpm-workspace\.yaml$|^apps/web/|^packages/)'; then
+          # `js` is what oxfmt formats, which goes well beyond the TypeScript
+          # sources. `code` is the same without Markdown: nothing but the format
+          # check reads it, so lint, types, tests and builds skip themselves.
+          relevant=$(git diff --name-only --no-renames "$BASE_SHA" HEAD \
+            | grep -E '(\.(ts|tsx|js|jsx|json|md|ya?ml)$|^pnpm-lock\.yaml$|^pnpm-workspace\.yaml$|^apps/web/|^packages/)' || true)
+
+          if [ -n "$relevant" ]; then
             echo "js=true" >> "$GITHUB_OUTPUT"
           else
             echo "js=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if printf '%s\n' "$relevant" | grep -qvE '(\.mdx?|^)$'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
           fi
 
   check:
@@ -107,9 +121,11 @@ jobs:
         run: pnpm format:check
 
       - name: Lint
+        if: needs.changes.outputs.code == 'true'
         run: pnpm lint
 
       - name: Typecheck
+        if: needs.changes.outputs.code == 'true'
         run: pnpm typecheck
 
       # The `vite@*` and `vitest@*` overrides force the catalog's versions onto
@@ -119,13 +135,13 @@ jobs:
       # It runs after a failed step too: a drifted vitest can fail Typecheck first,
       # and this is the step that names the cause. The job fails either way.
       - name: Check the Vite+ toolchain versions
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && needs.changes.outputs.code == 'true' }}
         run: pnpm check:vite-plus
 
   storybook:
     name: build & test Storybook
     needs: changes
-    if: needs.changes.outputs.js == 'true'
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # `build-storybook` is a build-only smoke test: it catches a broken config,
@@ -163,7 +179,7 @@ jobs:
   web:
     name: web unit tests
     needs: changes
-    if: needs.changes.outputs.js == 'true'
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -223,23 +239,42 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # A preview that differs from main in Markdown only is the app main
+      # already has. Anything unclear runs the suite.
+      - id: filter
+        run: |
+          if changed=$(git diff --name-only --no-renames origin/main...HEAD) \
+            && [ -n "$changed" ] \
+            && ! printf '%s\n' "$changed" | grep -qvE '\.mdx?$'; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - if: steps.filter.outputs.run == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - if: steps.filter.outputs.run == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      - if: steps.filter.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
 
       - name: Install Playwright browsers
+        if: steps.filter.outputs.run == 'true'
         run: pnpm --filter @kurze-url/web exec playwright install --with-deps chromium
 
       # environment_url, not the deprecated target_url — see Vercel's own
       # deployment_status -> repository_dispatch migration example in
       # docs/git/vercel-for-github.
       - name: Playwright
+        if: steps.filter.outputs.run == 'true'
         run: pnpm --filter @kurze-url/web exec playwright test
         env:
           BASE_URL: ${{ github.event.deployment_status.environment_url }}
