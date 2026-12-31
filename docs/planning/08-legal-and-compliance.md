@@ -57,6 +57,8 @@ Worth a brief, deliberately narrow note rather than a full section: `01-architec
 
 ## Not yet decided / to revisit
 
+The briefing for the lawyer, in German, collects these questions and the facts behind them: [`docs/legal/anwaltsbriefing.md`](../legal/anwaltsbriefing.md).
+
 - Actual legal text for the Impressum, Datenschutzerklärung, and AVV — this doc identifies what's needed and why, not the text itself, which needs a lawyer familiar with German/EU non-profit and data-protection law before the shared instance is opened to real Vereine.
 - Whether the password-interstitial page needs its own Impressum reference (flagged above).
 - Who is the responsible party (controller vs. joint controller) for click-analytics data-subject requests (flagged above).
