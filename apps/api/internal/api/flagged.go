@@ -60,7 +60,8 @@ func (d Deps) admit(
 //     block; a clean answer forwards the visitor exactly as an active link
 //     would, while the re-check lifts the flag in the background (the sweep
 //     lifts it if that goroutine is lost);
-//   - an error, a timeout or no scanner answers the neutral 503, which says
+//   - an error, a timeout, redirects that could not be followed to the end or
+//     no scanner answers the neutral 503, which says
 //     nothing about the destination, because without a fresh confirmation
 //     the terms forbid calling it unsafe.
 func (d Deps) admitFlagged(
@@ -74,17 +75,31 @@ func (d Deps) admitFlagged(
 		return false
 	}
 
+	// The scanner itself, following some destination's redirects to a link of
+	// this instance on a custom domain. Re-checking for it would follow this
+	// link's redirects in turn, and two flagged links pointing at each other
+	// would keep that going without end.
+	if r.UserAgent() == scanning.UserAgent {
+		return d.refuseUnconfirmed(w, locale)
+	}
+
 	result, err := d.recheckFlagged(ctx, l, hostname, slug)
 	if err != nil {
-		w.Header().Set("Retry-After", unavailableRetryAfter)
-		pages.RenderError(w, http.StatusServiceUnavailable, locale, pages.KindUnavailable)
-		return false
+		return d.refuseUnconfirmed(w, locale)
 	}
 	if len(result.ThreatTypes) > 0 {
 		pages.RenderFlagged(w, locale, result.ThreatTypes)
 		return false
 	}
 	return true
+}
+
+// refuseUnconfirmed answers the neutral 503 and reports, as admit does, that
+// the link may not be followed.
+func (d Deps) refuseUnconfirmed(w http.ResponseWriter, locale pages.Locale) bool {
+	w.Header().Set("Retry-After", unavailableRetryAfter)
+	pages.RenderError(w, http.StatusServiceUnavailable, locale, pages.KindUnavailable)
+	return false
 }
 
 // threatConfirmation reads a flagged link's confirmation. A Redis failure
@@ -168,6 +183,10 @@ func (d Deps) recheck(ctx context.Context, target scanTarget, hostname, slug str
 	if len(result.ThreatTypes) > 0 {
 		d.confirmThreats(checkCtx, target.LinkID, result.ThreatTypes, result.ValidFor)
 		return result, nil
+	}
+	if result.Incomplete {
+		d.logCheckFailure(errChainNotFollowed, "link_id", target.LinkID)
+		return scanning.Result{}, errChainNotFollowed
 	}
 
 	d.inBackground(ctx, target.LinkID, func(ctx context.Context) {

@@ -23,6 +23,7 @@ import (
 	"github.com/mheob/kurze-url/apps/api/internal/db"
 	"github.com/mheob/kurze-url/apps/api/internal/domainverify"
 	"github.com/mheob/kurze-url/apps/api/internal/observability"
+	"github.com/mheob/kurze-url/apps/api/internal/redirectchain"
 	"github.com/mheob/kurze-url/apps/api/internal/scanning"
 	"github.com/mheob/kurze-url/apps/api/internal/supabase"
 )
@@ -283,7 +284,10 @@ func run(log *slog.Logger) (*slog.Logger, func(), error) {
 	// config.Config.SafeBrowsingAPIKey lists. Built once here, not per
 	// request, so its HTTP client's connections are reused.
 	if cfg.SafeBrowsingAPIKey != "" {
-		deps.Scanner = scanning.NewClient(cfg.SafeBrowsingAPIKey)
+		deps.Scanner = scanning.FollowRedirects(
+			scanning.NewClient(cfg.SafeBrowsingAPIKey),
+			redirectchain.New(log, cfg.APIHostname, cfg.SharedDomainHostname),
+		)
 		log.Info("safe browsing scanning enabled")
 	} else {
 		log.Warn("SAFE_BROWSING_API_KEY is unset — destinations are not scanned, " +

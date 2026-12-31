@@ -59,6 +59,10 @@ var (
 	// errScanningOff means SAFE_BROWSING_API_KEY is unset, so there is no
 	// checker to ask.
 	errScanningOff = errors.New("safe browsing scanning is off")
+	// errChainNotFollowed means a flagged link's destination checked clean,
+	// but not everything it redirects to could be judged, so the threat that
+	// flagged it may still be there.
+	errChainNotFollowed = errors.New("the destination's redirects could not be checked to the end")
 )
 
 // scanTarget is one link and the destination a check judged for it. TeamID
@@ -81,6 +85,9 @@ const (
 	verdictConfirmed verdictOutcome = "confirmed"
 	// verdictUnchanged: an active link is still clean; only the check was recorded.
 	verdictUnchanged verdictOutcome = "unchanged"
+	// verdictUnconfirmed: a flagged link's destination is clean, but its
+	// redirects could not all be judged; nothing was written.
+	verdictUnconfirmed verdictOutcome = "unconfirmed"
 	// verdictStale: the destination changed after the check; the verdict was discarded.
 	verdictStale verdictOutcome = "stale"
 	// verdictSkipped: the link is no longer active or flagged; nothing was written.
@@ -98,6 +105,10 @@ const (
 //     destination is waiting for its own check. So is one for a link that is
 //     no longer active or flagged, which then becomes due again when it is
 //     re-enabled.
+//   - A flag is not lifted by a check that could not follow the destination's
+//     redirects to the end: what was listed may be behind the part it missed.
+//     An active link is recorded as checked all the same. Leaving it due would
+//     put every destination that is down at the head of the due list for good.
 //   - Otherwise the check is recorded, and the state follows the verdict:
 //     threats on an active link flag it, a clean check on a flagged one lifts
 //     the flag. Only those two transitions write a link_scan_result row and a
@@ -144,6 +155,12 @@ func (d Deps) applyVerdict(ctx context.Context, target scanTarget, result scanni
 			return nil
 		case current.State != "active" && current.State != "flagged":
 			outcome = verdictSkipped
+			return nil
+		case current.State == "flagged" && len(threats) == 0 && result.Incomplete:
+			// Not recorded as a check either: scan_checked_at is how the web
+			// knows Google's warning is fresh, and nothing confirmed it. The
+			// link stays due, as every flagged link does.
+			outcome = verdictUnconfirmed
 			return nil
 		}
 
@@ -225,7 +242,8 @@ func (d Deps) applyVerdict(ctx context.Context, target scanTarget, result scanni
 		d.confirmThreats(afterCommit, target.LinkID, threats, result.ValidFor)
 		d.invalidateLink(afterCommit, hostname, slug)
 		d.Log.Error("link flagged by Safe Browsing",
-			"link_id", target.LinkID, "team_id", target.TeamID, "threat_types", threats)
+			"link_id", target.LinkID, "team_id", target.TeamID, "threat_types", threats,
+			"via_redirect", result.ViaRedirect)
 	case verdictUnflagged:
 		d.clearThreatConfirmation(afterCommit, target.LinkID)
 		d.invalidateLink(afterCommit, hostname, slug)

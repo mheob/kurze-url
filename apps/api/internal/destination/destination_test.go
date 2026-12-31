@@ -209,6 +209,13 @@ func TestIsPublicRejectsRoutableLookingButNonPublicRanges(t *testing.T) {
 		"reserved class e (RFC 1112)":    "240.0.0.1",
 		"broadcast, inside class e":      "255.255.255.254",
 		"nat64 well-known prefix v4 end": "64:ff9b::5db8:d822", // ::93.184.216.34
+		"nat64 local use (RFC 8215)":     "64:ff9b:1::a00:1",   // 10.0.0.1
+		"6to4 of a private address":      "2002:a00:1::1",      // 10.0.0.1
+		"teredo":                         "2001:0:a00:1::1",
+		"ipv4-compatible loopback":       "::127.0.0.1",
+		"ipv4-mapped private":            "::ffff:10.0.0.1",
+		"site-local (RFC 3879)":          "fec0::1",
+		"this network (RFC 1122)":        "0.1.2.3",
 	} {
 		t.Run(name, func(t *testing.T) {
 			require.False(t, destination.IsPublic(net.ParseIP(ip)), "%s must not be public", ip)
@@ -217,4 +224,15 @@ func TestIsPublicRejectsRoutableLookingButNonPublicRanges(t *testing.T) {
 
 	require.True(t, destination.IsPublic(net.ParseIP("64:ff9c::1")),
 		"one bit past the NAT64 prefix must not be swept in by an off-by-one mask")
+}
+
+func TestCheckDialAddress(t *testing.T) {
+	for _, address := range []string{
+		"127.0.0.1:443", "169.254.169.254:80", "[::1]:443", "[fe80::1%en0]:443", "[::ffff:10.0.0.1]:443",
+		"verein.test:443", "not-an-address",
+	} {
+		require.ErrorIs(t, destination.CheckDialAddress(address), destination.ErrPrivateAddress, address)
+	}
+	require.NoError(t, destination.CheckDialAddress("93.184.216.34:443"))
+	require.NoError(t, destination.CheckDialAddress("[2606:4700::1111]:443"))
 }

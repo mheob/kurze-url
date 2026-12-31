@@ -28,6 +28,14 @@ type Result struct {
 	// package could not read: a verdict that may not be relied on at all is
 	// the safe reading of either.
 	ValidFor time.Duration
+	// Incomplete means the URL redirects, or may redirect, to something this
+	// check did not judge: its redirects could not be followed to the end, or
+	// a target got no verdict. ThreatTypes still holds for what was judged. A
+	// Checker that does not follow redirects never sets it.
+	Incomplete bool
+	// ViaRedirect means the threats were found on a redirect target, while
+	// the URL itself is clean.
+	ViaRedirect bool
 }
 
 // Checker is the seam api.Deps holds. It is provider-neutral on purpose:

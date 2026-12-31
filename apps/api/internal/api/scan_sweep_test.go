@@ -43,11 +43,12 @@ func scanRequest(t *testing.T, handler http.Handler, token string) *httptest.Res
 // scanResponse is the endpoint's body, spelled out rather than imported: the
 // workflow's logs read these keys, so a renamed one has to fail here.
 type scanResponse struct {
-	Checked   int   `json:"checked"`
-	Flagged   int   `json:"flagged"`
-	Unflagged int   `json:"unflagged"`
-	Failed    int   `json:"failed"`
-	Remaining int64 `json:"remaining"`
+	Checked    int   `json:"checked"`
+	Flagged    int   `json:"flagged"`
+	Unflagged  int   `json:"unflagged"`
+	Failed     int   `json:"failed"`
+	Unfollowed int   `json:"unfollowed"`
+	Remaining  int64 `json:"remaining"`
 }
 
 func decodeScan(t *testing.T, rec *httptest.ResponseRecorder) scanResponse {
@@ -444,5 +445,19 @@ func TestScanReportsUnderStableKeys(t *testing.T) {
 	for key := range body {
 		keys = append(keys, key)
 	}
-	require.ElementsMatch(t, []string{"checked", "flagged", "unflagged", "failed", "remaining"}, keys)
+	require.ElementsMatch(t, []string{"checked", "flagged", "unflagged", "failed", "unfollowed", "remaining"}, keys)
+}
+
+// Leaving such a link due would put every destination that is down at the
+// head of the due list for good.
+func TestScanRecordsAnActiveLinkWhoseRedirectsItCouldNotFollow(t *testing.T) {
+	f, checker, destination := sweepFixture(t)
+	checker.answer(destination, scanning.Result{ValidFor: 5 * time.Minute, Incomplete: true})
+
+	report := decodeScan(t, scanRequest(t, api.NewRouter(f.deps), testScanToken))
+
+	require.Equal(t, 1, report.Checked)
+	require.Equal(t, 1, report.Unfollowed)
+	require.Equal(t, "active", linkState(t, f.pool, f.linkID))
+	require.NotNil(t, scanCheckedAt(t, f.pool, f.linkID))
 }

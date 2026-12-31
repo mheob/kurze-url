@@ -92,13 +92,8 @@ func ChallengeName(hostname string) string { return challengePrefix + hostname }
 // in-package, precisely so that deleting this check is something a test can
 // catch without depending on network access, a listener, or a timeout.
 func refuseNonPublicAddress(_, address string) error {
-	host, _, err := net.SplitHostPort(address)
-	if err != nil {
-		return fmt.Errorf("domainverify: unparseable dial address %q", address)
-	}
-	ip := net.ParseIP(host)
-	if ip == nil || !destination.IsPublic(ip) {
-		return fmt.Errorf("domainverify: refusing to connect to %s", host)
+	if err := destination.CheckDialAddress(address); err != nil {
+		return fmt.Errorf("domainverify: refusing to connect: %w", err)
 	}
 	return nil
 }
