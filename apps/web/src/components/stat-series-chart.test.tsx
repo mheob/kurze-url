@@ -38,6 +38,7 @@ describe(StatSeriesChart, () => {
 			<StatSeriesChart from="2026-09-16" language="en" series={SERIES} to="2026-09-18" />,
 		);
 		const table = screen.getByRole('table');
+
 		// Three days plus the header row.
 		expect(within(table).getAllByRole('row')).toHaveLength(4);
 	});
@@ -46,6 +47,7 @@ describe(StatSeriesChart, () => {
 		renderWithI18n(
 			<StatSeriesChart from="2026-09-16" language="en" series={SERIES} to="2026-09-18" />,
 		);
+
 		// `formatDay('2026-09-17', 'en')` under Node/jsdom's ICU, verified by
 		// running it rather than assumed: `Intl.DateTimeFormat('en-US', { day:
 		// 'numeric', month: 'short', year: 'numeric' })` renders "Sep 17, 2026".
@@ -56,6 +58,7 @@ describe(StatSeriesChart, () => {
 		renderWithI18n(
 			<StatSeriesChart from="2026-09-16" language="en" series={SERIES} to="2026-09-18" />,
 		);
+
 		expect(screen.getByRole('img')).toHaveAccessibleName(/14 clicks/u);
 	});
 
@@ -68,6 +71,7 @@ describe(StatSeriesChart, () => {
 		renderWithI18n(
 			<StatSeriesChart from="2026-09-16" language="en" series={SERIES} to="2026-09-18" />,
 		);
+
 		expect(screen.getByRole('img')).not.toHaveAccessibleName(/human/iu);
 
 		await user.click(screen.getByRole('checkbox', { name: 'Show bot share' }));
@@ -79,6 +83,7 @@ describe(StatSeriesChart, () => {
 		renderWithI18n(
 			<StatSeriesChart from="2026-09-16" language="en" series={SERIES} to="2026-09-18" />,
 		);
+
 		expect(screen.getByRole('checkbox', { name: 'Show bot share' })).not.toBeChecked();
 	});
 
@@ -87,6 +92,7 @@ describe(StatSeriesChart, () => {
 		renderWithI18n(
 			<StatSeriesChart from="2026-09-16" language="en" series={SERIES} to="2026-09-18" />,
 		);
+
 		expect(screen.queryByRole('columnheader', { name: 'Human clicks' })).not.toBeInTheDocument();
 
 		await user.click(screen.getByRole('checkbox', { name: 'Show bot share' }));
@@ -105,6 +111,7 @@ describe(StatSeriesChart, () => {
 		renderWithI18n(
 			<StatSeriesChart from="2026-09-16" language="en" series={SERIES} to="2026-09-18" />,
 		);
+
 		expect(screen.queryByText(/dashed/iu)).not.toBeInTheDocument();
 
 		await user.click(screen.getByRole('checkbox', { name: 'Show bot share' }));
@@ -115,6 +122,7 @@ describe(StatSeriesChart, () => {
 
 	it('renders an empty series without throwing', () => {
 		renderWithI18n(<StatSeriesChart from="2026-09-16" language="en" series={[]} to="2026-09-18" />);
+
 		expect(screen.getByRole('table')).toBeInTheDocument();
 	});
 });

@@ -280,6 +280,7 @@ describe('submitting the form', () => {
 		const slugError = await screen.findByText(
 			'That URL name is already taken. Please choose another.',
 		);
+
 		expect(screen.getByLabelText('URL name').getAttribute('aria-describedby')).toContain(
 			slugError.id,
 		);

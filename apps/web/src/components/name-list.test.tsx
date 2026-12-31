@@ -79,6 +79,7 @@ function renderList(overrides: RenderListOptions = {}): ReturnType<typeof render
 describe(NameList, () => {
 	it('shows a viewer the folders and no controls', async () => {
 		renderList({ canEdit: false });
+
 		await expect(screen.findByRole('link', { name: 'Sommerfest' })).resolves.toHaveAttribute(
 			'href',
 			expect.stringContaining('folder=f2'),
@@ -89,6 +90,7 @@ describe(NameList, () => {
 
 	it('words a tag list in the tags copy and links each name to the tag filter', async () => {
 		renderList({ canEdit: true, items: tags, namespace: 'tags' });
+
 		await expect(screen.findByRole('link', { name: 'Presse' })).resolves.toHaveAttribute(
 			'href',
 			expect.stringContaining('tag=t1'),
@@ -104,9 +106,12 @@ describe(NameList, () => {
 		await screen.findByRole('link', { name: 'Sommerfest' });
 		await userEvent.click(screen.getByRole('button', { name: 'Rename folder Sommerfest' }));
 		const field = screen.getByRole('textbox', { name: 'Folder name' });
+
 		expect(field).toHaveFocus();
+
 		await userEvent.clear(field);
 		await userEvent.type(field, 'Sommerfest 2027{Enter}');
+
 		expect(onRename).toHaveBeenCalledWith('f2', 'Sommerfest 2027');
 		await expect(
 			screen.findByRole('button', { name: 'Rename folder Sommerfest' }),
@@ -120,6 +125,7 @@ describe(NameList, () => {
 		await screen.findByRole('link', { name: 'Sommerfest' });
 		await userEvent.click(screen.getByRole('button', { name: 'Rename folder Sommerfest' }));
 		await userEvent.keyboard('{Escape}');
+
 		expect(onRename).not.toHaveBeenCalled();
 		expect(screen.getByRole('button', { name: 'Rename folder Sommerfest' })).toHaveFocus();
 	});
@@ -138,6 +144,7 @@ describe(NameList, () => {
 		await screen.findByRole('link', { name: 'Sommerfest' });
 		await userEvent.click(screen.getByRole('button', { name: 'Rename folder Sommerfest' }));
 		await userEvent.type(screen.getByRole('textbox', { name: 'Folder name' }), 'x{Enter}');
+
 		expect(screen.getByText('A folder with this name already exists.')).toBeVisible();
 		expect(screen.getByRole('textbox', { name: 'Folder name' })).toBeVisible();
 	});
@@ -147,8 +154,11 @@ describe(NameList, () => {
 		renderList({ canEdit: true, onDelete });
 		await screen.findByRole('link', { name: 'Sommerfest' });
 		await userEvent.click(screen.getByRole('button', { name: 'Delete folder Sommerfest' }));
+
 		expect(onDelete).not.toHaveBeenCalled();
+
 		await userEvent.click(screen.getByRole('button', { name: /yes, delete it/iu }));
+
 		expect(onDelete).toHaveBeenCalledWith('f2');
 	});
 });
@@ -226,6 +236,7 @@ describe('row error clearing (folders-frontend final review, Important 2)', () =
 		await screen.findByRole('link', { name: 'Sommerfest' });
 		await userEvent.click(screen.getByRole('button', { name: 'Rename folder Sommerfest' }));
 		await userEvent.type(screen.getByRole('textbox', { name: 'Folder name' }), 'x{Enter}');
+
 		await expect(
 			screen.findByText('A folder with this name already exists.'),
 		).resolves.toBeVisible();
@@ -239,6 +250,7 @@ describe('row error clearing (folders-frontend final review, Important 2)', () =
 		expect(screen.queryByText('A folder with this name already exists.')).not.toBeInTheDocument();
 
 		await userEvent.click(screen.getByRole('button', { name: 'Rename folder Sommerfest' }));
+
 		expect(screen.queryByText('A folder with this name already exists.')).not.toBeInTheDocument();
 	});
 
@@ -247,6 +259,7 @@ describe('row error clearing (folders-frontend final review, Important 2)', () =
 		await screen.findByRole('link', { name: 'Sommerfest' });
 		await userEvent.click(screen.getByRole('button', { name: 'Delete folder Sommerfest' }));
 		await userEvent.click(screen.getByRole('button', { name: /yes, delete it/iu }));
+
 		await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
 			'Could not delete this folder.',
 		);

@@ -65,6 +65,7 @@ describe(requireMe, () => {
 		const error = thrown(() => {
 			requireMe(null);
 		});
+
 		expect(isRedirect(error)).toBe(true);
 		expect(error).toHaveProperty('options.to', '/login');
 	});

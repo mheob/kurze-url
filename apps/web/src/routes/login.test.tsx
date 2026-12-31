@@ -65,6 +65,7 @@ describe('loginForm', () => {
 		// bare `<form>` here means a screen reader user has no landmark to jump
 		// to and the e2e accessibility scan fails the whole page.
 		renderLoginForm();
+
 		expect(screen.getByRole('main')).toContainElement(
 			screen.getByRole('button', { name: /link/iu }),
 		);
@@ -74,6 +75,7 @@ describe('loginForm', () => {
 		// An input with only a placeholder passes a visual review and fails a
 		// screen reader. Accessibility is a CI gate here, not a preference.
 		renderLoginForm();
+
 		expect(screen.getByLabelText(/email|e-mail/iu)).toBeInTheDocument();
 	});
 
@@ -120,6 +122,7 @@ describe('loginForm', () => {
 
 		resolveSend?.();
 		await screen.findByText(/on its way|unterwegs/iu);
+
 		expect(button).not.toBeDisabled();
 	});
 });
@@ -169,6 +172,7 @@ describe('the login route', () => {
 		await userEvent.click(screen.getByRole('button', { name: /link/iu }));
 
 		await screen.findByText(/on its way|unterwegs/iu);
+
 		expect(mocks.sendMagicLink).toHaveBeenCalledExactlyOnceWith({
 			data: { email: 'a@example.test', next: '/oauth/consent?authorization_id=abc' },
 		});
@@ -180,6 +184,7 @@ describe('the login route', () => {
 		await userEvent.click(screen.getByRole('button', { name: /link/iu }));
 
 		await screen.findByText(/on its way|unterwegs/iu);
+
 		expect(mocks.sendMagicLink).toHaveBeenCalledOnce();
 		expect(mocks.sendMagicLink.mock.calls[0]?.[0].data.next).toBeUndefined();
 	});
@@ -192,6 +197,7 @@ describe('the login route', () => {
 		await userEvent.click(screen.getByRole('button', { name: /link/iu }));
 
 		await screen.findByText(/on its way|unterwegs/iu);
+
 		expect(mocks.sendMagicLink.mock.calls[0]?.[0].data.next).toBeUndefined();
 	});
 });

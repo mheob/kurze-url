@@ -52,6 +52,7 @@ describe(useLinkFormTags, () => {
 		await waitFor(() => {
 			expect(result.current.tagsLoaded).toBe(true);
 		});
+
 		expect(result.current.tags).toStrictEqual([{ id: 't1', name: 'Jugend', team_id: 'team-a' }]);
 	});
 
@@ -62,12 +63,14 @@ describe(useLinkFormTags, () => {
 		await waitFor(() => {
 			expect(queryClient.getQueryState(['tags', 'team-a'])?.status).toBe('error');
 		});
+
 		expect(result.current.tagsLoaded).toBe(false);
 		expect(result.current.tags).toStrictEqual([]);
 	});
 
 	it('lets editors and up create tags, and nobody else', () => {
 		mocks.listTags.mockResolvedValue([]);
+
 		expect(renderTags('viewer').result.current.canCreateTags).toBe(false);
 		expect(renderTags(undefined).result.current.canCreateTags).toBe(false);
 		expect(renderTags('editor').result.current.canCreateTags).toBe(true);

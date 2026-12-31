@@ -35,6 +35,7 @@ describe(ConfirmDelete, () => {
 		renderWith(onConfirm);
 
 		await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
 		expect(onConfirm).not.toHaveBeenCalled();
 	});
 
@@ -44,6 +45,7 @@ describe(ConfirmDelete, () => {
 
 		await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
 		await userEvent.click(screen.getByRole('button', { name: 'Yes, delete it' }));
+
 		expect(onConfirm).toHaveBeenCalledOnce();
 	});
 
@@ -58,6 +60,7 @@ describe(ConfirmDelete, () => {
 		renderWith(onConfirm);
 
 		await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
 		expect(screen.getByRole('button', { name: 'Yes, delete it' })).toBeInTheDocument();
 	});
 
@@ -80,6 +83,7 @@ describe(ConfirmDelete, () => {
 		);
 
 		await userEvent.click(screen.getByRole('button', { name: 'Remove protection' }));
+
 		expect(screen.getByRole('button', { name: 'Yes, remove it' })).toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: 'Yes, delete it' })).not.toBeInTheDocument();
 	});
@@ -90,6 +94,7 @@ describe(ConfirmDelete, () => {
 		renderWith(onConfirm);
 
 		await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
 		expect(
 			screen.getByRole('alertdialog', {
 				name: 'Delete this link? Anyone who already has the short URL will get a 404.',
@@ -108,6 +113,7 @@ describe(ConfirmDelete, () => {
 		renderWith(onConfirm, 'Delete links.verein.test? You will need to verify it again.');
 
 		await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
 		expect(
 			screen.getByRole('alertdialog', {
 				name: 'Delete links.verein.test? You will need to verify it again.',

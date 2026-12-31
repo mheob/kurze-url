@@ -81,13 +81,17 @@ function contrast(
  */
 function tokenIn(selector: string, token: string): [number, number, number] {
 	const blockStart = css.indexOf(selector);
+
 	expect(blockStart, `selector ${selector} not found in app.css`).toBeGreaterThanOrEqual(0);
+
 	const block = css.slice(blockStart, css.indexOf('\n}', blockStart));
 	const match = new RegExp(
 		`--${token}:\\s*oklch\\(([\\d.]+)\\s+([\\d.]+)\\s+([\\d.]+)\\)`,
 		'u',
 	).exec(block);
+
 	expect(match, `--${token} not found in ${selector}`).not.toBeNull();
+
 	return [Number(match?.[1]), Number(match?.[2]), Number(match?.[3])];
 }
 
@@ -104,11 +108,13 @@ describe('the indigo chart ramp', () => {
 
 	it.each(steps)('step %i clears the contrast floor against the light card', (step) => {
 		const ratio = contrast(tokenIn("[data-theme='indigo']", `chart-${step}`), lightCard);
+
 		expect(ratio).toBeGreaterThanOrEqual(MINIMUM_CONTRAST);
 	});
 
 	it.each(steps)('step %i clears the contrast floor against the dark card', (step) => {
 		const ratio = contrast(tokenIn("[data-theme='indigo'].dark", `chart-${step}`), darkCard);
+
 		expect(ratio).toBeGreaterThanOrEqual(MINIMUM_CONTRAST);
 	});
 
@@ -120,6 +126,7 @@ describe('the indigo chart ramp', () => {
 		'separates the two default series in %s',
 		(selector) => {
 			const ratio = contrast(tokenIn(selector, 'chart-1'), tokenIn(selector, 'chart-5'));
+
 			expect(ratio).toBeGreaterThanOrEqual(3);
 		},
 	);

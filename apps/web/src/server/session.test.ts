@@ -75,11 +75,13 @@ function withSession(accessToken: string | null): void {
 describe(getAccessToken, () => {
 	it('returns the token when a session exists', async () => {
 		withSession('tok');
+
 		await expect(getAccessToken(...req())).resolves.toBe('tok');
 	});
 
 	it('returns undefined when there is no session', async () => {
 		withSession(null);
+
 		await expect(getAccessToken(...req())).resolves.toBeUndefined();
 	});
 });
@@ -90,11 +92,13 @@ describe(requireSession, () => {
 		// unauthenticated request to the API, which answers 401 — the same
 		// symptom, three layers further away from the cause.
 		withSession(null);
+
 		await expect(requireSession(...req())).rejects.toBeInstanceOf(UnauthenticatedError);
 	});
 
 	it('returns the token when a session exists', async () => {
 		withSession('tok');
+
 		await expect(requireSession(...req())).resolves.toStrictEqual({ accessToken: 'tok' });
 	});
 });
@@ -262,6 +266,7 @@ describe(nullWithoutSession, () => {
 
 	it('turns "no session" into null on the server, where the class is still known', async () => {
 		const noSession = new UnauthenticatedError();
+
 		await expect(
 			nullWithoutSession(vi.fn<() => Promise<string>>().mockRejectedValue(noSession)),
 		).resolves.toBeNull();
@@ -269,6 +274,7 @@ describe(nullWithoutSession, () => {
 
 	it('rethrows every other failure', async () => {
 		const boom = new Error('boom');
+
 		await expect(
 			nullWithoutSession(vi.fn<() => Promise<string>>().mockRejectedValue(boom)),
 		).rejects.toBe(boom);
@@ -281,6 +287,7 @@ describe(nullWithoutSession, () => {
 	 */
 	it('does not match an error that only shares the message', async () => {
 		const lookalike = new Error('no session');
+
 		await expect(
 			nullWithoutSession(vi.fn<() => Promise<string>>().mockRejectedValue(lookalike)),
 		).rejects.toBe(lookalike);

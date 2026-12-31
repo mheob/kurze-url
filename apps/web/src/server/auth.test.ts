@@ -115,6 +115,7 @@ describe('sendMagicLinkFor', () => {
 		);
 
 		const next = encodeURIComponent('/oauth/consent?authorization_id=abc');
+
 		expect(mocks.signInWithOtp).toHaveBeenCalledWith(
 			expect.objectContaining({
 				/* oxlint-disable-next-line typescript/no-unsafe-assignment -- vitest types
@@ -217,12 +218,15 @@ describe('sendMagicLinkFor', () => {
 			// advancing the clock at all.
 			await Promise.resolve();
 			await Promise.resolve();
+
 			expect(settled).toBe(false);
 
 			await vi.advanceTimersByTimeAsync(ENUMERATION_TIMING_FLOOR_MS - 1);
+
 			expect(settled).toBe(false);
 
 			await vi.advanceTimersByTimeAsync(1);
+
 			expect(settled).toBe(true);
 			await expect(pending).resolves.toStrictEqual({ sent: true });
 		} finally {

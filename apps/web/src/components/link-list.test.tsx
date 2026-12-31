@@ -236,6 +236,7 @@ describe(LinkList, () => {
 	 */
 	it('shows the empty-state message when the team has no links', async () => {
 		renderList();
+
 		// `findBy*`, not `getBy*`, for the first assertion in every test here:
 		// `RouterProvider`'s initial match resolves asynchronously (its own
 		// microtask, separate from React's synchronous render), the same
@@ -250,6 +251,7 @@ describe(LinkList, () => {
 		// since Task 7, the one link always rendered above the filter, not a
 		// second copy duplicated inside the empty state.
 		renderList();
+
 		await expect(screen.findByRole('link', { name: 'Create link' })).resolves.toHaveAttribute(
 			'href',
 			'/teams/verein-a/links/new',
@@ -260,6 +262,7 @@ describe(LinkList, () => {
 		// Finding 2, other half: a team that already has links must still be
 		// able to reach the create page, not only a team with none.
 		renderList({ data: pageOf([linkWith()]) });
+
 		await expect(screen.findByRole('link', { name: 'Create link' })).resolves.toHaveAttribute(
 			'href',
 			'/teams/verein-a/links/new',
@@ -284,6 +287,7 @@ describe(LinkList, () => {
 		});
 
 		const editLinks = await screen.findAllByRole('link', { name: 'Edit' });
+
 		expect(editLinks).toHaveLength(2);
 		expect(editLinks[0]).toHaveAttribute('href', '/teams/verein-a/links/link-1');
 		expect(editLinks[1]).toHaveAttribute('href', '/teams/verein-a/links/link-2');
@@ -296,12 +300,14 @@ describe(LinkList, () => {
 	describe('for a member below editor', () => {
 		it('offers no way to create a link, with links or on an empty team', async () => {
 			renderList({ canEdit: false, data: pageOf([linkWith()]) });
+
 			await expect(
 				screen.findByRole('link', { name: 'https://short.invalid/abc123' }),
 			).resolves.toBeInTheDocument();
 			expect(screen.queryByRole('link', { name: 'Create link' })).not.toBeInTheDocument();
 
 			renderList({ canEdit: false });
+
 			await expect(screen.findByText('No links yet.')).resolves.toBeInTheDocument();
 			expect(screen.queryByRole('link', { name: 'Create link' })).not.toBeInTheDocument();
 		});
@@ -316,6 +322,7 @@ describe(LinkList, () => {
 			});
 
 			const detailLinks = await screen.findAllByRole('link', { name: 'Details' });
+
 			expect(detailLinks).toHaveLength(2);
 			expect(detailLinks[0]).toHaveAttribute('href', '/teams/verein-a/links/link-1');
 			expect(detailLinks[1]).toHaveAttribute('href', '/teams/verein-a/links/link-2');
@@ -387,11 +394,13 @@ describe(LinkList, () => {
 
 	it('shows the short-domain notice when the links live on an .invalid hostname', async () => {
 		renderList({ data: pageOf([linkWith({ hostname: 'short.invalid' })]) });
+
 		await expect(screen.findByRole('note')).resolves.toBeInTheDocument();
 	});
 
 	it('hides the short-domain notice once a real domain is configured', async () => {
 		renderList({ data: pageOf([linkWith({ hostname: 'kurze.url' })]) });
+
 		await expect(screen.findByRole('heading', { name: 'Your links' })).resolves.toBeInTheDocument();
 		expect(screen.queryByRole('note')).not.toBeInTheDocument();
 	});
@@ -412,6 +421,7 @@ describe(LinkList, () => {
 				}),
 			]),
 		});
+
 		await expect(screen.findByRole('note')).resolves.toBeInTheDocument();
 	});
 
@@ -420,6 +430,7 @@ describe(LinkList, () => {
 			data: { ...pageOf([linkWith()]), per_page: 1, total_count: 2 },
 			page: 1,
 		});
+
 		await expect(screen.findByRole('link', { name: 'Next page' })).resolves.toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Previous page' })).not.toBeInTheDocument();
 	});
@@ -429,6 +440,7 @@ describe(LinkList, () => {
 			data: { ...pageOf([linkWith()]), page: 2, per_page: 1, total_count: 2 },
 			page: 2,
 		});
+
 		await expect(screen.findByRole('link', { name: 'Previous page' })).resolves.toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Next page' })).not.toBeInTheDocument();
 	});
@@ -449,6 +461,7 @@ describe(LinkList, () => {
 			data: pageOf([linkWith({ folder_id: 'f1', id: 'l1' }), linkWith({ id: 'l2' })]),
 			folders,
 		});
+
 		await expect(screen.findByRole('columnheader', { name: 'Folder' })).resolves.toBeVisible();
 		expect(screen.getByRole('link', { name: 'Sommerfest' })).toHaveAttribute(
 			'href',
@@ -474,6 +487,7 @@ describe(LinkList, () => {
 			page: 3,
 			tags,
 		});
+
 		await expect(screen.findByRole('columnheader', { name: 'Tags' })).resolves.toBeVisible();
 		// The chips are named after the tags the link itself carries, and the
 		// page jumps back to 1 even though the reader is on page 3: a new
@@ -493,6 +507,7 @@ describe(LinkList, () => {
 	it('shows "–" with hidden text for a link without tags', async () => {
 		// Filed, so the "–" in the folder column is not also on the page.
 		renderList({ data: pageOf([linkWith({ folder_id: 'f1', tags: [] })]), folders });
+
 		await expect(
 			screen.findByText('No tags', { selector: '.sr-only' }),
 		).resolves.toBeInTheDocument();
@@ -502,6 +517,7 @@ describe(LinkList, () => {
 	it('names a link whose tags the API sent as null the same as one without tags', async () => {
 		// `Link.tags` is nullable on the wire, like `PageLink.items`.
 		renderList({ data: pageOf([linkWith({ folder_id: 'f1', tags: null })]), folders });
+
 		await expect(
 			screen.findByText('No tags', { selector: '.sr-only' }),
 		).resolves.toBeInTheDocument();
@@ -514,6 +530,7 @@ describe(LinkList, () => {
 			tag: 't2',
 			tags,
 		});
+
 		// The two filters are additive: choosing a facet on a row narrows what
 		// is already filtered instead of replacing it, the way a tag chip keeps
 		// the folder.
@@ -529,44 +546,55 @@ describe(LinkList, () => {
 		const onFilterChange = vi.fn<(next: { folder?: string; tag?: string }) => void>();
 		renderList({ folder: 'f1', folders, onFilterChange, tags });
 		await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Tag' }), 't1');
+
 		expect(onFilterChange).toHaveBeenCalledWith({ folder: 'f1', tag: 't1' });
+
 		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Folder' }), 'none');
+
 		expect(onFilterChange).toHaveBeenLastCalledWith({ folder: 'none', tag: undefined });
 	});
 
 	it('names the active tag under the heading', async () => {
 		renderList({ data: pageOf([linkWith()]), folder: 'f1', folders, tag: 't2', tags });
+
 		await expect(screen.findByText('Tag: Presse')).resolves.toBeVisible();
 		expect(screen.getByText('Folder: Sommerfest')).toBeVisible();
 	});
 
 	it('keeps the filter and heading visible over each empty state', async () => {
 		const { rerender } = renderList({ data: pageOf(), folder: 'f1', folders });
+
 		await expect(screen.findByText('No links in this folder.')).resolves.toBeVisible();
 		expect(screen.getByRole('combobox', { name: 'Folder' })).toBeVisible();
 
 		rerender(listElement({ data: pageOf(), folder: 'none', folders }));
+
 		expect(screen.getByText('Every link is in a folder.')).toBeVisible();
 
 		rerender(listElement({ data: pageOf(), folder: unknownId, folders }));
+
 		expect(screen.getByText('This folder does not exist (any more).')).toBeVisible();
 		expect(screen.getByRole('link', { name: 'Show all links' })).toBeVisible();
 	});
 
 	it('words the empty state for a tag alone, a folder with a tag, and no folder with a tag', async () => {
 		const { rerender } = renderList({ data: pageOf(), folders, tag: 't2', tags });
+
 		await expect(screen.findByText('No links with this tag.')).resolves.toBeVisible();
 
 		rerender(listElement({ data: pageOf(), folder: 'f1', folders, tag: 't2', tags }));
+
 		expect(screen.getByText('No links in this folder with this tag.')).toBeVisible();
 
 		// "No folder" is not a folder the reader is "in", so it has its own wording.
 		rerender(listElement({ data: pageOf(), folder: 'none', folders, tag: 't2', tags }));
+
 		expect(screen.getByText('No unfiled links with this tag.')).toBeVisible();
 	});
 
 	it('says the tag does not exist once the tags are known, with a way back', async () => {
 		renderList({ data: pageOf(), folders, tag: unknownId, tags });
+
 		await expect(screen.findByText('This tag does not exist (any more).')).resolves.toBeVisible();
 		expect(screen.getByRole('link', { name: 'Show all links' })).toBeVisible();
 		// The tag has no name to show, so no "Tag: …" line pretends it has.
@@ -581,6 +609,7 @@ describe(LinkList, () => {
 			tag: unknownId,
 			tags,
 		});
+
 		await expect(
 			screen.findByText('This folder does not exist (any more).'),
 		).resolves.toBeVisible();
@@ -596,6 +625,7 @@ describe(LinkList, () => {
 			tag: 't2',
 			tags,
 		});
+
 		await expect(screen.findByRole('link', { name: 'Next page' })).resolves.toBeInTheDocument();
 		expect(searchOf(screen.getByRole('link', { name: 'Next page' }))).toStrictEqual({
 			folder: 'f1',
@@ -612,6 +642,7 @@ describe(LinkList, () => {
 	it('carries both filters into "New link"', async () => {
 		renderList({ data: pageOf([linkWith()]), folder: 'f1', folders, tag: 't2', tags });
 		const create = await screen.findByRole('link', { name: 'Create link' });
+
 		expect(searchOf(create)).toStrictEqual({ folder: 'f1', tag: 't2' });
 	});
 
@@ -619,6 +650,7 @@ describe(LinkList, () => {
 		// An unknown tag id would be dropped by the create form anyway; not
 		// forwarding it keeps the form's URL free of a filter that matched nothing.
 		renderList({ data: pageOf([linkWith()]), folders, tag: unknownId, tags });
+
 		await expect(screen.findByRole('link', { name: 'Create link' })).resolves.toHaveAttribute(
 			'href',
 			'/teams/verein-a/links/new',
@@ -641,6 +673,7 @@ describe(LinkList, () => {
 			folder: unknownId,
 			folders: undefined,
 		});
+
 		await expect(screen.findByText('No links in this folder.')).resolves.toBeVisible();
 		expect(screen.queryByText('This folder does not exist (any more).')).not.toBeInTheDocument();
 	});
@@ -648,6 +681,7 @@ describe(LinkList, () => {
 	/** The same ruling for tags: an unloaded tag list must not accuse a real tag of not existing. */
 	it('falls back to the ordinary empty state instead of "missing" while tags have not loaded', async () => {
 		renderList({ data: pageOf(), folders, tag: unknownId, tags: undefined });
+
 		await expect(screen.findByText('No links with this tag.')).resolves.toBeVisible();
 		expect(screen.queryByText('This tag does not exist (any more).')).not.toBeInTheDocument();
 	});

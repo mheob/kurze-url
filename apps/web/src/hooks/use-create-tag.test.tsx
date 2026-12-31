@@ -85,6 +85,7 @@ describe(useCreateTag, () => {
 		mocks.createTagFn.mockResolvedValue({ id: 't9', name: 'Vorstand', team_id: 'team-a' });
 		const { queryClient, result } = renderCreateTag();
 		const spy = vi.spyOn(queryClient, 'invalidateQueries');
+
 		await expect(result.current('Vorstand')).resolves.toStrictEqual({
 			tag: { id: 't9', name: 'Vorstand' },
 		});
@@ -97,6 +98,7 @@ describe(useCreateTag, () => {
 		mocks.createTagFn.mockResolvedValue({ id: 't9', name: 'Vorstand', team_id: 'team-a' });
 		const { queryClient, result } = renderCreateTag({ tagCount: 2 });
 		await result.current('Vorstand');
+
 		expect(queryClient.getQueryData(['tags', 'team-a'])).toStrictEqual([
 			...numberedTags(2),
 			{ id: 't9', name: 'Vorstand', team_id: 'team-a' },
@@ -108,6 +110,7 @@ describe(useCreateTag, () => {
 		mocks.createTagFn.mockResolvedValue(vorstand);
 		const { queryClient, result } = renderCreateTag({ tags: [vorstand] });
 		await result.current('Vorstand');
+
 		expect(queryClient.getQueryData(['tags', 'team-a'])).toStrictEqual([vorstand]);
 	});
 
@@ -117,6 +120,7 @@ describe(useCreateTag, () => {
 		mocks.createTagFn.mockResolvedValue({ id: 't9', name: 'Vorstand', team_id: 'team-a' });
 		const { queryClient, result } = renderCreateTag();
 		await result.current('Vorstand');
+
 		expect(queryClient.getQueryData(['tags', 'team-a'])).toBeUndefined();
 	});
 
@@ -126,6 +130,7 @@ describe(useCreateTag, () => {
 		vi.spyOn(queryClient, 'query').mockResolvedValue([
 			{ id: 't2', name: 'Presse', team_id: 'team-a' },
 		]);
+
 		await expect(result.current('presse')).resolves.toStrictEqual({
 			tag: { id: 't2', name: 'Presse' },
 		});
@@ -138,6 +143,7 @@ describe(useCreateTag, () => {
 		mocks.createTagFn.mockRejectedValue({ status: 409 });
 		mocks.listTags.mockResolvedValue([presse]);
 		const { queryClient, result } = renderCreateTag({ tags: [] });
+
 		await expect(result.current('presse')).resolves.toStrictEqual({
 			tag: { id: 't2', name: 'Presse' },
 		});
@@ -148,6 +154,7 @@ describe(useCreateTag, () => {
 		mocks.createTagFn.mockRejectedValue({ status: 409 });
 		const { queryClient, result } = renderCreateTag();
 		vi.spyOn(queryClient, 'query').mockRejectedValue(new Error('network'));
+
 		await expect(result.current('Presse')).resolves.toStrictEqual({
 			error: 'A tag with this name already exists.',
 		});
@@ -156,6 +163,7 @@ describe(useCreateTag, () => {
 	it('maps a 422 at the team cap to the cap message', async () => {
 		mocks.createTagFn.mockRejectedValue({ status: 422 });
 		const { result } = renderCreateTag({ tagCount: 200 });
+
 		await expect(result.current('Neu')).resolves.toStrictEqual({
 			error: 'A team can have at most 200 tags.',
 		});
@@ -164,6 +172,7 @@ describe(useCreateTag, () => {
 	it('maps a 422 below the cap to the shared name rule', async () => {
 		mocks.createTagFn.mockRejectedValue({ status: 422 });
 		const { result } = renderCreateTag({ tagCount: 3 });
+
 		await expect(result.current('Neu')).resolves.toStrictEqual({
 			error: 'Enter a name of 1 to 60 characters.',
 		});
@@ -174,6 +183,7 @@ describe(useCreateTag, () => {
 		// meets the same 401 and goes to /login from there.
 		mocks.createTagFn.mockRejectedValue({ status: 401 });
 		const { result } = renderCreateTag();
+
 		await expect(result.current('Neu')).resolves.toStrictEqual({
 			error: 'Something went wrong. Please try again.',
 		});

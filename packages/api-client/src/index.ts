@@ -53,7 +53,7 @@ interface ApiClientOptions {
  * OpenAPI document, it answers on the short-link hostnames rather than the
  * API's own, and nothing should reach it through a generated client.
  *
- * @param options Base URL, an optional token supplier, optional per-request
+ * @param options - Base URL, an optional token supplier, optional per-request
  *   headers, and an optional `fetch`.
  * @returns A client to hand to the generated operations.
  */

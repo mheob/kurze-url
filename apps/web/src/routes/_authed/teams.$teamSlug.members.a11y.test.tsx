@@ -155,6 +155,7 @@ describe('the members page', () => {
 		expect(screen.getByText('A team must always have at least one owner.')).toBeInTheDocument();
 
 		const results = await axe.run(document.body);
+
 		expect(results.violations).toStrictEqual([]);
 	});
 
@@ -190,6 +191,7 @@ describe('the members page', () => {
 		expect(screen.getByText('ehemalig@verein-a.example was removed.')).toBeInTheDocument();
 
 		const results = await axe.run(document.body);
+
 		expect(results.violations).toStrictEqual([]);
 	});
 });

@@ -106,6 +106,7 @@ describe(AuthedShell, () => {
 		// `domains.spec.ts` never see that rule fire against the real, fully
 		// server-rendered page.
 		const results = await axe.run(document.body);
+
 		expect(results.violations).toStrictEqual([]);
 	});
 });

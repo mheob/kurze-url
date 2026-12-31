@@ -82,12 +82,14 @@ describe(NameManagementBody, () => {
 		// `queryByRole` here would pass vacuously before anything rendered at
 		// all, proving nothing about the create form specifically.
 		await screen.findByRole('heading', { name: 'Folders' });
+
 		expect(screen.queryByRole('textbox', { name: 'Folder name' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: 'Create folder' })).not.toBeInTheDocument();
 	});
 
 	it('shows an editor the create form', async () => {
 		renderBody({ canEdit: true });
+
 		await expect(
 			screen.findByRole('textbox', { name: 'Folder name' }),
 		).resolves.toBeInTheDocument();
@@ -95,6 +97,7 @@ describe(NameManagementBody, () => {
 
 	it('lands a create error on the name field', async () => {
 		renderBody({ createError: 'A folder with this name already exists.' });
+
 		await expect(
 			screen.findByRole('textbox', { name: 'Folder name' }),
 		).resolves.toHaveAccessibleDescription('A folder with this name already exists.');
@@ -105,6 +108,7 @@ describe(NameManagementBody, () => {
 		renderBody({
 			rowError: { action: 'delete', itemId: 'f1', message: 'Could not delete this folder.' },
 		});
+
 		await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
 			'Could not delete this folder.',
 		);
@@ -113,6 +117,7 @@ describe(NameManagementBody, () => {
 
 	it('words the page in the tags copy for the tags namespace', async () => {
 		renderBody({ items: [{ id: 't1', name: 'Presse' }], namespace: 'tags' });
+
 		await expect(screen.findByRole('heading', { name: 'Tags' })).resolves.toBeInTheDocument();
 		expect(screen.getByRole('textbox', { name: 'Tag name' })).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Create tag' })).toBeInTheDocument();

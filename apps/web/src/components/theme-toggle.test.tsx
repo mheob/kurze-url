@@ -32,10 +32,12 @@ describe(ThemeToggle, () => {
 		// the flip itself rather than re-deriving `next` from a prop that never
 		// changes.
 		await user.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
+
 		expect(document.documentElement).toHaveClass('dark');
 
 		const button = screen.getByRole('button', { name: 'Switch to light mode' });
 		await user.click(button);
+
 		expect(document.documentElement).not.toHaveClass('dark');
 		expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeInTheDocument();
 	});

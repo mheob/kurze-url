@@ -207,6 +207,7 @@ describe(DomainList, () => {
 
 	it('hides the records once the domain works', () => {
 		renderList([verifiedDomain]);
+
 		expect(screen.queryByText(/_kurze-url-challenge/u)).not.toBeInTheDocument();
 	});
 
@@ -217,6 +218,7 @@ describe(DomainList, () => {
 		// `pendingReason` to this specific domain — see `DomainList`'s own
 		// docstring for why a single reason slot is enough for this screen.
 		renderList([pendingDomain], { pendingReason: 'unreachable', verifyingId: pendingDomain.id });
+
 		expect(screen.getByText(/does not reach us yet/iu)).toBeInTheDocument();
 	});
 
@@ -230,6 +232,7 @@ describe(DomainList, () => {
 			pendingReason: 'token_missing',
 			verifyingId: pendingDomain.id,
 		});
+
 		expect(screen.getByText(/txt record is not visible yet/iu)).toBeInTheDocument();
 	});
 
@@ -238,6 +241,7 @@ describe(DomainList, () => {
 			pendingReason: 'token_mismatch',
 			verifyingId: pendingDomain.id,
 		});
+
 		expect(screen.getByText(/its value does not match/iu)).toBeInTheDocument();
 	});
 
@@ -249,6 +253,7 @@ describe(DomainList, () => {
 			pendingReason: 'unreachable',
 			verifyingId: 'domain-3',
 		});
+
 		expect(screen.queryByText(/does not reach us yet/iu)).not.toBeInTheDocument();
 	});
 
@@ -256,23 +261,27 @@ describe(DomainList, () => {
 		// Accessibility is a CI gate at two levels. A grid of divs passes a
 		// visual review and fails axe.
 		renderList([pendingDomain]);
+
 		expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
 	});
 
 	it('shows the empty state when the team has no domains', () => {
 		renderList([]);
+
 		expect(screen.getByText(/no domains yet/iu)).toBeInTheDocument();
 	});
 
 	it('shows a status per domain, including a losing claim', () => {
 		const failed = domain({ id: 'domain-3', verification_status: 'failed' });
 		renderList([failed]);
+
 		expect(screen.getByText(/another team verified this hostname first/iu)).toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: 'Check now' })).not.toBeInTheDocument();
 	});
 
 	it('offers a Check now button for every pending domain', () => {
 		renderList([pendingDomain]);
+
 		expect(screen.getByRole('button', { name: 'Check now' })).toBeInTheDocument();
 	});
 
@@ -280,6 +289,7 @@ describe(DomainList, () => {
 		// A second click before the first response lands must not fire a
 		// second, overlapping verify request for the same domain.
 		renderList([pendingDomain], { verifyPending: true, verifyingId: pendingDomain.id });
+
 		expect(screen.getByRole('button', { name: 'Check now' })).toBeDisabled();
 	});
 
@@ -289,6 +299,7 @@ describe(DomainList, () => {
 		const other = domain({ hostname: 'other.verein.test', id: 'domain-2' });
 		renderList([pendingDomain, other], { verifyPending: true, verifyingId: pendingDomain.id });
 		const buttons = screen.getAllByRole('button', { name: 'Check now' });
+
 		expect(buttons[0]).toBeDisabled();
 		expect(buttons[1]).toBeEnabled();
 	});
@@ -324,6 +335,7 @@ describe(DomainList, () => {
 		renderList([pendingDomain], { onDelete });
 
 		await userEvent.click(screen.getByRole('button', { name: 'Delete links.verein.test' }));
+
 		expect(onDelete).not.toHaveBeenCalled();
 	});
 
@@ -331,6 +343,7 @@ describe(DomainList, () => {
 		// The count is the whole point of the refusal — it tells the team how
 		// much work removing the domain is.
 		renderList([pendingDomain], { deleteBlockedCount: 3, deletingId: pendingDomain.id });
+
 		expect(
 			screen.getByText('This domain still has 3 links. Delete them first.'),
 		).toBeInTheDocument();
@@ -338,6 +351,7 @@ describe(DomainList, () => {
 
 	it('renders the singular wording for exactly one blocking link', () => {
 		renderList([pendingDomain], { deleteBlockedCount: 1, deletingId: pendingDomain.id });
+
 		expect(screen.getByText('This domain still has 1 link. Delete it first.')).toBeInTheDocument();
 	});
 
@@ -346,6 +360,7 @@ describe(DomainList, () => {
 		// correlation discipline `verifyingId`/`pendingReason` already follow.
 		const other = domain({ hostname: 'other.verein.test', id: 'domain-2' });
 		renderList([pendingDomain, other], { deleteBlockedCount: 3, deletingId: 'domain-3' });
+
 		expect(screen.queryByText(/still has 3 links/iu)).not.toBeInTheDocument();
 	});
 });

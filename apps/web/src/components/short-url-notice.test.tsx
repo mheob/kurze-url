@@ -27,6 +27,7 @@ describe(ShortUrlNotice, () => {
 		// explanation, is the confusion the .invalid placeholder exists to
 		// prevent.
 		renderWith('short.invalid');
+
 		expect(screen.getByRole('note')).toBeInTheDocument();
 	});
 
@@ -35,6 +36,7 @@ describe(ShortUrlNotice, () => {
 		// disappear on its own the day the domain changes, with no code edit
 		// and nothing to remember to switch off.
 		const { container } = renderWith('kurze.url');
+
 		expect(container).toBeEmptyDOMElement();
 	});
 });

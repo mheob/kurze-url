@@ -144,7 +144,9 @@ test('offers the window that actually has data', async ({ page, teamId, teamSlug
 	).toBeVisible();
 
 	const jump = page.getByRole('button', { name: /^Show /u });
+
 	await expect(jump).toBeVisible();
+
 	await jump.click();
 
 	await expect(summaryFigure(page, 'Clicks')).toHaveText(String(seeded.totals.clicks));

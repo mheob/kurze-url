@@ -75,6 +75,7 @@ describe(classifyApiError, () => {
 				'3 link(s) still use this domain; delete them first',
 			),
 		);
+
 		expect(failure).toStrictEqual({ count: 3, kind: 'domainHasLinks' });
 	});
 
@@ -86,6 +87,7 @@ describe(classifyApiError, () => {
 				'1 link(s) still use this domain; delete them first',
 			),
 		);
+
 		expect(failure).toStrictEqual({ count: 1, kind: 'domainHasLinks' });
 	});
 
@@ -96,6 +98,7 @@ describe(classifyApiError, () => {
 		const failure = classifyApiError(
 			problem(409, [{ location: 'path.domain_id', value: 3 }], 'only 3 more links to go'),
 		);
+
 		expect(failure).toStrictEqual({ count: 3, kind: 'domainHasLinks' });
 	});
 
@@ -107,16 +110,19 @@ describe(classifyApiError, () => {
 		const failure = classifyApiError(
 			problem(409, undefined, 'another team has already verified this hostname'),
 		);
+
 		expect(failure).toStrictEqual({ kind: 'unknown' });
 	});
 
 	it('ignores an errors entry at an unrelated location', () => {
 		const failure = classifyApiError(problem(409, [{ location: 'body.hostname', value: 3 }]));
+
 		expect(failure).toStrictEqual({ kind: 'unknown' });
 	});
 
 	it('ignores a path.domain_id entry whose value is not a number', () => {
 		const failure = classifyApiError(problem(409, [{ location: 'path.domain_id', value: '3' }]));
+
 		expect(failure).toStrictEqual({ kind: 'unknown' });
 	});
 
@@ -124,6 +130,7 @@ describe(classifyApiError, () => {
 		const failure = classifyApiError(
 			problem(422, [{ location: 'body.expires_at', message: 'must be in the future' }]),
 		);
+
 		expect(failure).toStrictEqual({
 			fields: { expires_at: 'must be in the future' },
 			kind: 'fields',
@@ -137,6 +144,7 @@ describe(classifyApiError, () => {
 				{ location: 'body.slug', message: 'already taken' },
 			]),
 		);
+
 		expect(failure).toStrictEqual({
 			fields: { expires_at: 'must be in the future', slug: 'already taken' },
 			kind: 'fields',
@@ -154,6 +162,7 @@ describe(classifyApiError, () => {
 		const failure = classifyApiError(
 			problem(400, [{ location: 'body', message: 'invalid character } looking for value' }]),
 		);
+
 		expect(failure).toStrictEqual({ kind: 'unknown' });
 	});
 
@@ -161,11 +170,13 @@ describe(classifyApiError, () => {
 		const failure = classifyApiError(
 			problem(400, [{ location: 'body.slug', message: 'required' }]),
 		);
+
 		expect(failure).toStrictEqual({ fields: { slug: 'required' }, kind: 'fields' });
 	});
 
 	it('ignores a field error with no message', () => {
 		const failure = classifyApiError(problem(422, [{ location: 'body.slug' }]));
+
 		expect(failure).toStrictEqual({ kind: 'unknown' });
 	});
 

@@ -46,6 +46,7 @@ describe(StatSummary, () => {
 				totals={TOTALS}
 			/>,
 		);
+
 		expect(screen.getByText('1.234')).toBeInTheDocument();
 		expect(screen.getByText('1.000')).toBeInTheDocument();
 	});
@@ -61,6 +62,7 @@ describe(StatSummary, () => {
 				totals={TOTALS}
 			/>,
 		);
+
 		expect(screen.getByText(/counts three times/iu)).toBeInTheDocument();
 	});
 
@@ -81,6 +83,7 @@ describe(StatSummary, () => {
 				totals={TOTALS}
 			/>,
 		);
+
 		// The raw wire value is 'human' — `splitValueLabel` translates the
 		// closed four-token set (`human`/`bot`/`regular`/`qr`) rather than
 		// rendering it verbatim, unlike `StatBreakdownCard`'s open dimensions.
@@ -105,6 +108,7 @@ describe(StatSummary, () => {
 				totals={TOTALS}
 			/>,
 		);
+
 		expect(screen.getByText('crawler')).toBeInTheDocument();
 	});
 
@@ -124,6 +128,7 @@ describe(StatSummary, () => {
 				totals={TOTALS}
 			/>,
 		);
+
 		// The raw wire value is 'regular' — see the comment on the 'human'
 		// assertion above.
 		expect(screen.getByText('Direct')).toBeInTheDocument();
@@ -152,6 +157,7 @@ describe(StatSummary, () => {
 				totals={TOTALS}
 			/>,
 		);
+
 		expect(screen.getByText('75%')).toBeInTheDocument();
 	});
 
@@ -164,6 +170,7 @@ describe(StatSummary, () => {
 				totals={TOTALS}
 			/>,
 		);
+
 		expect(screen.getAllByText('No data yet')).toHaveLength(2);
 	});
 });

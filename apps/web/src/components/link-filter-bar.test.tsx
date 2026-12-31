@@ -59,10 +59,15 @@ describe(LinkFilterBar, () => {
 			/>,
 		);
 		const select = screen.getByRole('combobox', { name: 'Folder' });
+
 		expect(optionTexts(select)).toStrictEqual(['All folders', 'No folder', 'Sommerfest']);
+
 		await userEvent.selectOptions(select, 'none');
+
 		expect(onChange).toHaveBeenCalledWith({ folder: 'none', tag: undefined });
+
 		await userEvent.selectOptions(select, '');
+
 		expect(onChange).toHaveBeenLastCalledWith({ folder: undefined, tag: undefined });
 	});
 
@@ -78,8 +83,11 @@ describe(LinkFilterBar, () => {
 			/>,
 		);
 		const select = screen.getByRole('combobox', { name: 'Tag' });
+
 		expect(optionTexts(select)).toStrictEqual(['All tags', 'Jugend', 'Presse']);
+
 		await userEvent.selectOptions(select, 't2');
+
 		expect(onChange).toHaveBeenCalledWith({ folder: 'f1', tag: 't2' });
 	});
 
@@ -95,6 +103,7 @@ describe(LinkFilterBar, () => {
 			/>,
 		);
 		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Folder' }), 'none');
+
 		expect(onChange).toHaveBeenCalledWith({ folder: 'none', tag: 't2' });
 	});
 
@@ -104,6 +113,7 @@ describe(LinkFilterBar, () => {
 			<LinkFilterBar folder="f1" folders={folders} onChange={onChange} tag="t2" tags={tags} />,
 		);
 		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Tag' }), '');
+
 		expect(onChange).toHaveBeenCalledWith({ folder: 'f1', tag: undefined });
 	});
 
@@ -117,6 +127,7 @@ describe(LinkFilterBar, () => {
 				tags={tags}
 			/>,
 		);
+
 		expect(screen.getByRole('combobox', { name: 'Folder' })).toHaveValue('f1');
 		expect(screen.getByRole('combobox', { name: 'Tag' })).toHaveValue('t2');
 	});
@@ -137,6 +148,7 @@ describe(LinkFilterBar, () => {
 				tags={undefined}
 			/>,
 		);
+
 		expect(optionTexts(screen.getByRole('combobox', { name: 'Folder' }))).toStrictEqual([
 			'All folders',
 			'No folder',

@@ -168,6 +168,7 @@ describe('tag server functions', () => {
 	it('makes one request for exactly 100 tags and two for 101', async () => {
 		withSession('token-a');
 		const exactlyOnePage = serveTagPages(100);
+
 		await expect(listTagsFor(new Request('http://localhost/'), 'team-a')).resolves.toHaveLength(
 			100,
 		);
@@ -175,6 +176,7 @@ describe('tag server functions', () => {
 
 		server.resetHandlers();
 		const justOverOnePage = serveTagPages(101);
+
 		await expect(listTagsFor(new Request('http://localhost/'), 'team-a')).resolves.toHaveLength(
 			101,
 		);
@@ -313,6 +315,7 @@ describe(prefetchTags, () => {
 		await expect(prefetchTags({ ensureQueryData }, 'team-a')).resolves.toBeUndefined();
 
 		expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('prefetchTags'), error);
+
 		consoleError.mockRestore();
 	});
 });

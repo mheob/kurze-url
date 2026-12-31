@@ -114,6 +114,7 @@ describe('listMembersFor', () => {
 
 		expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('listMembersFor'));
 		expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('142'));
+
 		consoleError.mockRestore();
 	});
 
@@ -128,6 +129,7 @@ describe('listMembersFor', () => {
 		await listMembersFor(new Request('https://web.test/'), 'team-1');
 
 		expect(consoleError).not.toHaveBeenCalled();
+
 		consoleError.mockRestore();
 	});
 });

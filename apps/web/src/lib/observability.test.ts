@@ -414,6 +414,7 @@ describe('sentryOptions beforeSend', () => {
 		const { beforeSend } = sentryOptions('https://public@o0.ingest.sentry.io/0');
 
 		const sent = assertDefined(beforeSend)(eventWithEverything(), {});
+
 		expect(sent).toStrictEqual(scrubEvent(eventWithEverything()));
 	});
 });

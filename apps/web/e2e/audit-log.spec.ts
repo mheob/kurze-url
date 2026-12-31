@@ -40,8 +40,11 @@ test('discloses an entry’s details on request', async ({ page, teamSlug }) => 
 	// call on `remove`. It fails silently: the click appears to succeed, and
 	// the following assertion times out against a page that looks correct.
 	await waitForHydration(toggle);
+
 	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
 	await toggle.click();
+
 	await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 
 	// `aria-expanded` and the details row's own `isOpen && hasMetadata` render
@@ -86,6 +89,7 @@ test('hides the history from a member below admin', async ({ page, teamId, teamS
 	await page.goto(`/teams/${teamSlug}/links`);
 
 	const sections = page.getByRole('navigation', { name: 'Sections' });
+
 	await expect(sections.getByRole('link', { name: 'Links' })).toBeVisible();
 	await expect(sections.getByRole('link', { name: 'History' })).toHaveCount(0);
 

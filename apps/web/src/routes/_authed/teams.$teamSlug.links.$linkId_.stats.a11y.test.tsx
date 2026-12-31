@@ -267,6 +267,7 @@ describe('the statistics page', () => {
 		await screen.findByRole('heading', { level: 1, name: 'https://kurze.url/abc123' });
 
 		const results = await axe.run(document.body);
+
 		expect(results.violations).toStrictEqual([]);
 	});
 
@@ -280,6 +281,7 @@ describe('the statistics page', () => {
 		await screen.findByRole('heading', { level: 2, name: 'Click counting is off for this link' });
 
 		const results = await axe.run(document.body);
+
 		expect(results.violations).toStrictEqual([]);
 	});
 
@@ -289,6 +291,7 @@ describe('the statistics page', () => {
 		await screen.findByRole('heading', { level: 2, name: 'No clicks in this window' });
 
 		const results = await axe.run(document.body);
+
 		expect(results.violations).toStrictEqual([]);
 	});
 
@@ -327,6 +330,7 @@ describe('the statistics page', () => {
 		expect(screen.queryByText('Click counting is off for this link')).not.toBeInTheDocument();
 
 		const results = await axe.run(document.body);
+
 		expect(results.violations).toStrictEqual([]);
 	});
 });
@@ -349,6 +353,7 @@ describe('the empty views and the recorded range', () => {
 		).toBeInTheDocument();
 
 		const results = await axe.run(document.body);
+
 		expect(results.violations).toStrictEqual([]);
 	});
 
@@ -366,6 +371,7 @@ describe('the empty views and the recorded range', () => {
 		).toBeInTheDocument();
 
 		const results = await axe.run(document.body);
+
 		expect(results.violations).toStrictEqual([]);
 	});
 

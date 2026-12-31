@@ -138,13 +138,16 @@ describe(useNameMutations, () => {
 
 	it('remounts the create form and clears its error after a successful create', async () => {
 		const { result } = renderMutations({ namespace: 'folders' });
+
 		expect(result.current.createKey).toBe(0);
+
 		act(() => {
 			result.current.onCreate('Sommerfest');
 		});
 		await waitFor(() => {
 			expect(result.current.createKey).toBe(1);
 		});
+
 		expect(result.current.createError).toBeUndefined();
 	});
 
@@ -157,6 +160,7 @@ describe(useNameMutations, () => {
 		await act(async () => {
 			await result.current.onRename('t1', 'Neu');
 		});
+
 		expect(spy).toHaveBeenCalledWith({ queryKey: ['tags', 'team-a'] });
 		expect(spy).toHaveBeenCalledWith({ queryKey: ['links', 'team-a'] });
 	});
@@ -172,6 +176,7 @@ describe(useNameMutations, () => {
 		await act(async () => {
 			saved = await result.current.onRename('f1', 'Sommerfest');
 		});
+
 		expect(saved).toBe(false);
 		expect(result.current.rowError).toStrictEqual({
 			action: 'rename',
@@ -182,10 +187,13 @@ describe(useNameMutations, () => {
 		act(() => {
 			result.current.onDismissError('other');
 		});
+
 		expect(result.current.rowError).not.toBeNull();
+
 		act(() => {
 			result.current.onDismissError('f1');
 		});
+
 		expect(result.current.rowError).toBeNull();
 	});
 
@@ -214,6 +222,7 @@ describe(useNameMutations, () => {
 		await waitFor(() => {
 			expect(mocks.navigate).toHaveBeenCalledWith({ to: '/login' });
 		});
+
 		expect(result.current.createError).toBeUndefined();
 	});
 });

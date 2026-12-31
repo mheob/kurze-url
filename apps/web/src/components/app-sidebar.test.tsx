@@ -157,6 +157,7 @@ describe(AppSidebar, () => {
 		// what confirms the router has settled before the negative assertion
 		// below runs synchronously.
 		await screen.findByRole('button', { name: 'Switch to dark mode' });
+
 		expect(screen.queryByRole('link', { name: 'Links' })).toBeNull();
 	});
 
@@ -194,6 +195,7 @@ describe('the history entry', () => {
 		// `findByRole` for `Links` first settles the router before the negative
 		// assertion runs synchronously, the same pattern the suite above uses.
 		await screen.findByRole('link', { name: 'Links' });
+
 		expect(screen.queryByRole('link', { name: 'History' })).not.toBeInTheDocument();
 	});
 
@@ -262,9 +264,11 @@ describe('the sign-out controls', () => {
 		});
 
 		await userEvent.keyboard(' ');
+
 		expect(checkbox).toBeChecked();
 
 		await userEvent.keyboard(' ');
+
 		expect(checkbox).not.toBeChecked();
 	});
 

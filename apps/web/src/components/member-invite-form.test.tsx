@@ -46,6 +46,7 @@ describe(MemberInviteForm, () => {
 			result: null,
 			roles: [],
 		});
+
 		expect(container).toBeEmptyDOMElement();
 	});
 
@@ -78,6 +79,7 @@ describe(MemberInviteForm, () => {
 			result: null,
 			roles,
 		});
+
 		expect(screen.getByLabelText('Role')).toHaveValue('viewer');
 	});
 
@@ -92,6 +94,7 @@ describe(MemberInviteForm, () => {
 			result: { email: 'neu@verein.test', invited: false },
 			roles,
 		});
+
 		expect(screen.getByRole('status')).toHaveTextContent('are not notified');
 	});
 
@@ -103,6 +106,7 @@ describe(MemberInviteForm, () => {
 			result: { email: 'neu@verein.test', invited: true },
 			roles,
 		});
+
 		expect(screen.getByRole('status')).toHaveTextContent('Invitation sent');
 	});
 
@@ -180,6 +184,7 @@ describe(MemberInviteForm, () => {
 			result: null,
 			roles,
 		});
+
 		expect(screen.getByRole('alert')).toHaveTextContent('wait an hour');
 
 		rerender(
@@ -193,6 +198,7 @@ describe(MemberInviteForm, () => {
 				/>
 			</I18nextProvider>,
 		);
+
 		expect(screen.getByRole('alert')).toHaveTextContent('Ask the maintainer');
 	});
 });

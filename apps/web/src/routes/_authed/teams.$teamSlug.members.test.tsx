@@ -124,6 +124,7 @@ describe(classifyInviteFailure, () => {
 
 	it('maps a 429 carrying the team-hourly token to teamBurst', () => {
 		const error = { errors: [{ location: 'path.team_id', value: 'team_hourly' }], status: 429 };
+
 		expect(classifyInviteFailure(error)).toBe('teamBurst');
 	});
 
@@ -132,6 +133,7 @@ describe(classifyInviteFailure, () => {
 			errors: [{ location: 'path.team_id', value: 'instance_monthly' }],
 			status: 429,
 		};
+
 		expect(classifyInviteFailure(error)).toBe('instanceBudget');
 	});
 

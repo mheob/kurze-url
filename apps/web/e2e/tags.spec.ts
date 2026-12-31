@@ -42,9 +42,11 @@ test('tags a link, filters by tag and by folder, renames and deletes the tag', a
 	await waitForHydration(nameField);
 	await nameField.fill(tagName);
 	await page.getByRole('button', { name: 'Create tag' }).click();
+
 	await expect(page.getByRole('link', { name: tagName })).toBeVisible();
 
 	const tagsPageResults = await new AxeBuilder({ page }).analyze();
+
 	expect(tagsPageResults.violations).toStrictEqual([]);
 
 	await page.goto(`/teams/${teamSlug}/links/new`);
@@ -61,6 +63,7 @@ test('tags a link, filters by tag and by folder, renames and deletes the tag', a
 	await page.getByRole('option', { name: tagName }).click();
 	await picker.fill(created);
 	await page.getByRole('option', { name: `Create tag "${created}"` }).click();
+
 	await expect(page.getByRole('button', { name: `Remove tag ${created}` })).toBeVisible();
 
 	// Not decorative either: while the picker's list is open, Base UI hides
@@ -71,11 +74,13 @@ test('tags a link, filters by tag and by folder, renames and deletes the tag', a
 	// would clear them all with the list closed; `tag-picker.tsx` cancels
 	// that), which the two chip assertions below pin down before the scan.
 	await picker.press('Escape');
+
 	await expect(picker).toHaveAttribute('aria-expanded', 'false');
 	await expect(page.getByRole('button', { name: `Remove tag ${tagName}` })).toBeVisible();
 	await expect(page.getByRole('button', { name: `Remove tag ${created}` })).toBeVisible();
 
 	const formResults = await new AxeBuilder({ page }).analyze();
+
 	expect(formResults.violations).toStrictEqual([]);
 
 	await page.getByRole('button', { name: /save/iu }).click();
@@ -89,10 +94,12 @@ test('tags a link, filters by tag and by folder, renames and deletes the tag', a
 	const tagFilter = page.getByRole('combobox', { name: 'Tag' });
 	await waitForHydration(tagFilter);
 	await tagFilter.selectOption({ label: tagName });
+
 	await expect(page.getByRole('cell', { name: destinationUrl })).toBeVisible();
 	await expect(page.getByText(`Tag: ${tagName}`)).toBeVisible();
 
 	const listResults = await new AxeBuilder({ page }).analyze();
+
 	expect(listResults.violations).toStrictEqual([]);
 
 	// The two filters combine: choosing a folder keeps the tag. The link has no
@@ -100,6 +107,7 @@ test('tags a link, filters by tag and by folder, renames and deletes the tag', a
 	// what proves both filters are active; the cell alone was already visible
 	// before the second filter was applied.
 	await page.getByRole('combobox', { name: 'Folder' }).selectOption({ label: 'No folder' });
+
 	await expect(page).toHaveURL(/folder=none/u);
 	await expect(page).toHaveURL(/tag=/u);
 	await expect(page.getByRole('cell', { name: destinationUrl })).toBeVisible();
@@ -120,6 +128,7 @@ test('tags a link, filters by tag and by folder, renames and deletes the tag', a
 
 	await page.getByRole('button', { name: `Delete tag ${renamed}` }).click();
 	await page.getByRole('button', { name: /yes, delete it/iu }).click();
+
 	await expect(page.getByRole('link', { name: renamed })).toHaveCount(0);
 
 	// Deleting a tag keeps the link and its other tags (`tags.deleteQuestion`):
@@ -128,6 +137,7 @@ test('tags a link, filters by tag and by folder, renames and deletes the tag', a
 	// this suite runs against a shared preview database.
 	await page.goto(`/teams/${teamSlug}/links`);
 	const row = page.getByRole('row').filter({ hasText: destinationUrl });
+
 	await expect(row.getByRole('link', { name: created })).toBeVisible();
 	await expect(row.getByRole('link', { name: renamed })).toHaveCount(0);
 });

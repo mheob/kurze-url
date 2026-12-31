@@ -266,6 +266,7 @@ describe('the consent route', () => {
 
 				await screen.findByText(LOGIN_MARKER);
 				const { next } = landing().search;
+
 				expect(next).toBe(`/oauth/consent?authorization_id=${encodeURIComponent(authorizationId)}`);
 				expect(isSafeNext(next)).toBe(true);
 			},
@@ -331,6 +332,7 @@ describe('the consent route', () => {
 			await waitFor(() => {
 				expect(assign).toHaveBeenCalledExactlyOnceWith(CLI_URL);
 			});
+
 			expect(mocks.decideConsent).toHaveBeenCalledExactlyOnceWith({
 				data: { action: 'approve', authorizationId: 'abc' },
 			});
@@ -353,6 +355,7 @@ describe('the consent route', () => {
 					'http://127.0.0.1:41234/callback?error=access_denied',
 				);
 			});
+
 			expect(mocks.decideConsent).toHaveBeenCalledExactlyOnceWith({
 				data: { action: 'deny', authorizationId: 'abc' },
 			});
@@ -369,7 +372,9 @@ describe('the consent route', () => {
 
 			expect(screen.getByRole('button', { name: 'Allow' })).toBeDisabled();
 			expect(screen.getByRole('button', { name: 'Deny' })).toBeDisabled();
+
 			await userEvent.click(screen.getByRole('button', { name: 'Deny' }));
+
 			expect(mocks.decideConsent).toHaveBeenCalledOnce();
 
 			pending.resolve({ kind: 'redirect', url: CLI_URL });

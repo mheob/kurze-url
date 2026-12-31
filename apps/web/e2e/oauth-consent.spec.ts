@@ -274,6 +274,7 @@ test('shows the consent card and has no accessibility violations', async ({ page
 	await expect(page.getByRole('button', { exact: true, name: 'Allow' })).toBeEnabled();
 
 	const results = await new AxeBuilder({ page }).analyze();
+
 	expect(results.violations).toEqual([]);
 });
 
@@ -315,8 +316,11 @@ test('a second authorization skips the card', async ({ page }) => {
 	const response = await page.request.get(consentPath(second), { maxRedirects: 0 });
 
 	const { location } = response.headers();
+
 	expect(location).toBeDefined();
+
 	const target = new URL(location ?? '');
+
 	expect(target.origin).toBe(LOOPBACK_ORIGIN);
 	expect(target.pathname).toBe('/callback');
 	expect(target.searchParams.get('code')).toMatch(/\S/u);

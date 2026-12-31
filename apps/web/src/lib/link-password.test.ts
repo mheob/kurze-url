@@ -30,6 +30,7 @@ describe(validateLinkPassword, () => {
 		const long = Array.from({ length: 129 }, (_, i) => String.fromCodePoint(97 + (i % 26))).join(
 			'',
 		);
+
 		expect(validateLinkPassword(long, gruenwald)).toBe('too_long');
 	});
 
@@ -46,6 +47,7 @@ describe(validateLinkPassword, () => {
 	// applied after the brief was written.
 	it('reports the context reason before the common-list reason', () => {
 		const context = { ...gruenwald, teamName: 'Passwort e.V.' };
+
 		expect(validateLinkPassword('passwort', context)).toBe('derived_from_context');
 	});
 
@@ -72,6 +74,7 @@ describe(validateLinkPassword, () => {
 			teamName: 'y',
 			teamSlug: 'z',
 		};
+
 		expect(validateLinkPassword('imkerverein2026', context)).toBe('derived_from_context');
 	});
 
@@ -89,6 +92,7 @@ describe(validateLinkPassword, () => {
 			teamName: 'y',
 			teamSlug: 'imkerverein-grossstadt',
 		};
+
 		expect(validateLinkPassword('imkervereingrossstadt2026', context)).toBe('derived_from_context');
 	});
 
@@ -104,6 +108,7 @@ describe(validateLinkPassword, () => {
 		['ß to ss', 'SC Großstadt', 'grossstadt'],
 	])('folds %s', (_name, teamName, password) => {
 		const context = { ...gruenwald, teamName };
+
 		expect(validateLinkPassword(password, context)).toBe('derived_from_context');
 	});
 
@@ -121,6 +126,7 @@ describe(validateLinkPassword, () => {
 			teamName: 'AB Beispielverein',
 			teamSlug: 'ab-beispielverein',
 		};
+
 		expect(validateLinkPassword('abwesenheit9', context)).toBeNull();
 	});
 });

@@ -29,18 +29,21 @@ describe('fetchCurrentUser', () => {
 	 */
 	it('treats "no session" as the ordinary signed-out case', async () => {
 		mocks.fetchMe.mockResolvedValueOnce(null);
+
 		await expect(fetchCurrentUser()).resolves.toBeUndefined();
 	});
 
 	it('rethrows any other failure rather than treating it as signed-out', async () => {
 		const boom = new Error('boom');
 		mocks.fetchMe.mockRejectedValueOnce(boom);
+
 		await expect(fetchCurrentUser()).rejects.toBe(boom);
 	});
 
 	it('returns the session when there is one', async () => {
 		const me: Me = { email: 'a@example.test', is_maintainer: false, memberships, user_id: 'u1' };
 		mocks.fetchMe.mockResolvedValueOnce(me);
+
 		await expect(fetchCurrentUser()).resolves.toStrictEqual(me);
 	});
 });
@@ -52,6 +55,7 @@ describe('resolveHomeOutcome', () => {
 
 	it('redirects a signed-in visitor to the resolved team', () => {
 		const me: Me = { email: 'a@example.test', is_maintainer: false, memberships, user_id: 'u1' };
+
 		expect(resolveHomeOutcome(me, 'verein-a')).toStrictEqual({
 			kind: 'redirect',
 			teamSlug: 'verein-a',
@@ -71,6 +75,7 @@ describe('resolveHomeOutcome', () => {
 	 */
 	it('redirects to the remembered team, not necessarily the first membership', () => {
 		const me: Me = { email: 'a@example.test', is_maintainer: false, memberships, user_id: 'u1' };
+
 		expect(resolveHomeOutcome(me, 'verein-b')).toStrictEqual({
 			kind: 'redirect',
 			teamSlug: 'verein-b',
@@ -84,6 +89,7 @@ describe('resolveHomeOutcome', () => {
 			memberships: [],
 			user_id: 'u1',
 		};
+
 		expect(resolveHomeOutcome(me, undefined)).toStrictEqual({
 			isMaintainer: false,
 			kind: 'noTeam',
@@ -105,6 +111,7 @@ describe('resolveHomeOutcome', () => {
 			memberships: [],
 			user_id: 'u1',
 		};
+
 		expect(resolveHomeOutcome(maintainer, undefined)).toStrictEqual({
 			isMaintainer: true,
 			kind: 'noTeam',

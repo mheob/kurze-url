@@ -81,6 +81,7 @@ test('says which half of verification is missing', async ({ page, teamSlug }) =>
 	await claimDomain(page, teamSlug);
 
 	await page.getByRole('button', { name: /check now/iu }).click();
+
 	await expect(page.getByText(/TXT record is not visible yet/iu)).toBeVisible();
 });
 
@@ -93,5 +94,6 @@ test('has no accessibility violations on the domains screen', async ({ page, tea
 	await claimDomain(page, teamSlug);
 
 	const results = await new AxeBuilder({ page }).analyze();
+
 	expect(results.violations).toEqual([]);
 });

@@ -66,6 +66,7 @@ describe(MemberList, () => {
 				pendingUserId={null}
 			/>,
 		);
+
 		expect(screen.getByText('Owner')).toBeInTheDocument();
 	});
 
@@ -82,6 +83,7 @@ describe(MemberList, () => {
 				pendingUserId={null}
 			/>,
 		);
+
 		expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument();
 	});
@@ -99,6 +101,7 @@ describe(MemberList, () => {
 				pendingUserId={null}
 			/>,
 		);
+
 		expect(screen.getByText('You')).toBeInTheDocument();
 	});
 
@@ -115,6 +118,7 @@ describe(MemberList, () => {
 				pendingUserId={null}
 			/>,
 		);
+
 		expect(screen.getByText('No address on file')).toBeInTheDocument();
 	});
 
@@ -151,6 +155,7 @@ describe(MemberList, () => {
 				pendingUserId={null}
 			/>,
 		);
+
 		expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument();
 	});
@@ -176,6 +181,7 @@ describe(MemberList, () => {
 				pendingUserId={null}
 			/>,
 		);
+
 		expect(screen.queryByRole('option', { name: 'Owner' })).not.toBeInTheDocument();
 	});
 
@@ -199,9 +205,12 @@ describe(MemberList, () => {
 		);
 
 		const ownerRow = screen.getByText('a@verein.test').closest('tr');
+
 		expect(ownerRow).not.toBeNull();
+
 		assertElement(ownerRow);
 		const ownerSelect = within(ownerRow).getByLabelText('Role for a@verein.test');
+
 		expect(ownerSelect).toBeDisabled();
 		// Pins that deriving the select's options from `rolesAssignableBy`
 		// rather than the full `TEAM_ROLES` list did not lose the one case that
@@ -230,9 +239,11 @@ describe(MemberList, () => {
 		);
 
 		await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
 		expect(onRemove).not.toHaveBeenCalled();
 
 		await userEvent.click(screen.getByRole('button', { name: 'Yes, remove them' }));
+
 		expect(onRemove).toHaveBeenCalledWith('u1');
 	});
 
@@ -259,8 +270,11 @@ describe(MemberList, () => {
 		);
 
 		const row = screen.getByText('b@verein.test').closest('tr');
+
 		expect(row).not.toBeNull();
+
 		assertElement(row);
+
 		expect(within(row).getByRole('alert')).toHaveTextContent('list changed');
 		expect(within(row).getByRole('combobox')).toBeEnabled();
 	});

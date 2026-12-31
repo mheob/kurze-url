@@ -110,6 +110,7 @@ function page(overrides: Readonly<Partial<FakePage>> = {}): FakePage {
  */
 function recordedSearch(recorded: string | null): string {
 	expect(recorded).not.toBeNull();
+
 	if (recorded === null)
 		throw new Error('expected the MSW handler to have recorded a search string');
 	return recorded;
@@ -419,6 +420,7 @@ describe('links', () => {
 			const result = await linkQrSvgFor(request, 'link-1');
 
 			const query = new URLSearchParams(recordedSearch(seenSearch));
+
 			expect(query.get('format')).toBe('svg');
 			expect(query.has('bg')).toBe(false);
 			expect(query.has('fg')).toBe(false);
@@ -456,6 +458,7 @@ describe('links', () => {
 			});
 
 			const query = new URLSearchParams(recordedSearch(seenSearch));
+
 			expect(query.get('bg')).toBe('ffffff');
 			expect(query.get('fg')).toBe('000000');
 			expect(query.get('format')).toBe('png');
@@ -488,6 +491,7 @@ describe('links', () => {
 			});
 
 			const query = new URLSearchParams(recordedSearch(seenSearch));
+
 			expect(query.get('format')).toBe('svg');
 			expect(query.has('size')).toBe(false);
 		});
