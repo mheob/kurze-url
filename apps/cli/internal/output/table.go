@@ -40,7 +40,8 @@ func Truncate(s string, limit int) string {
 }
 
 // Clean makes a piece of text safe to print: every control character (tabs
-// and newlines included), bidi control and invisible filler becomes a space.
+// and newlines included), line separator and invisible character becomes a
+// space.
 //
 // Text a team's admin wrote (a team name, a folder) or the API returned (a
 // destination, a short URL, an error's detail) is not the CLI's own. An
@@ -50,37 +51,45 @@ func Truncate(s string, limit int) string {
 // column, so a script splitting the output would misread it. A right-to-left
 // override or isolate reverses how the rest of a line reads, so a folder or a
 // destination can show different text from what it holds ("Trojan Source"),
-// and a zero-width character makes two different names look the same. None
-// of these has a place in a name, so Table and TSV clean every cell, and a
-// command cleans what it puts into a sentence or a plain line itself, because
-// only the command knows which of its values came from outside.
+// and a character that is drawn as nothing makes two different names look the
+// same or carries text nobody sees (the tag block). None of these has a place
+// in a name, so Table and TSV clean every cell, and a command cleans what it
+// puts into a sentence or a plain line itself, because only the command knows
+// which of its values came from outside.
 //
-// What is replaced: the characters Unicode classes as control (the C0 and C1
-// ranges and DEL), the bidi controls U+202A to U+202E, U+2066 to U+2069,
-// U+200E, U+200F and U+061C, and the invisible fillers U+200B, U+2060 and
-// U+FEFF. U+200C and U+200D stay: emoji sequences and several scripts need
-// them. Text with none of the replaced characters comes back unchanged.
+// What is replaced is decided by isReplaced. Text with none of those
+// characters comes back unchanged.
 func Clean(text string) string {
 	return strings.Map(func(r rune) rune {
-		if unicode.IsControl(r) || isBidiOrInvisible(r) {
+		if isReplaced(r) {
 			return ' '
 		}
 		return r
 	}, text)
 }
 
-// isBidiOrInvisible reports whether r is a bidirectional control or an
-// invisible filler that Clean replaces.
-func isBidiOrInvisible(r rune) bool {
+// isReplaced reports whether Clean replaces r.
+//
+// The set follows Unicode's classes and is not a list of code points, so it
+// grows with the tables Go ships: the control characters (C0, C1 and DEL),
+// the line and paragraph separators, the format characters (bidi controls,
+// soft hyphen, zero-width characters, tags) and the other code points Unicode
+// says to ignore when drawing (the Hangul fillers, the combining grapheme
+// joiner and the reserved ranges around the tags).
+//
+// Three kinds stay. U+200C and U+200D are needed by emoji sequences and
+// several scripts. A prepended concatenation mark, such as the Arabic number
+// sign, is a format character that is drawn. Variation selectors are in none
+// of the classes above; they pick the form of an emoji or an ideograph. The
+// price of replacing the tag block is that the three subdivision flags built
+// from it (England, Scotland, Wales) show as a black flag.
+func isReplaced(r rune) bool {
 	switch {
-	case r >= '\u202a' && r <= '\u202e', r >= '\u2066' && r <= '\u2069':
-		return true
+	case r == '\u200c', r == '\u200d', unicode.Is(unicode.Prepended_Concatenation_Mark, r):
+		return false
 	}
-	switch r {
-	case '\u200e', '\u200f', '\u061c', '\u200b', '\u2060', '\ufeff':
-		return true
-	}
-	return false
+	return unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp,
+		unicode.Other_Default_Ignorable_Code_Point)
 }
 
 // cleanRow cleans every cell of a row.

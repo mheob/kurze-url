@@ -219,6 +219,33 @@ func TestCleanReplacesBidiControlsAndInvisibleFillers(t *testing.T) {
 	}
 }
 
+// Characters that show nothing, or that break a line, make two names look the
+// same or hide text inside a cell.
+func TestCleanReplacesCharactersThatRenderAsNothing(t *testing.T) {
+	for _, r := range []rune{
+		'\u00ad', '\u034f', '\u115f', '\u1160', '\u17b4', '\u17b5', '\u180e',
+		'\u2028', '\u2029', '\u2061', '\u2064', '\u2065', '\u206a', '\u206f',
+		'\u3164', '\uffa0', '\ufff0', '\ufff9', '\ufffb', '\U0001d173',
+		'\U000e0000', '\U000e0001', '\U000e0020', '\U000e007f', '\U000e0fff',
+	} {
+		require.Equal(t, "a b", Clean("a"+string(r)+"b"), "U+%04X survived", r)
+	}
+}
+
+// Unicode counts the Arabic number signs as format characters, but they are
+// drawn, and a variation selector picks the form of the character before it.
+func TestCleanKeepsVisibleFormatCharactersAndVariationSelectors(t *testing.T) {
+	for _, text := range []string{
+		"\u0600\u0661", // Arabic number sign
+		"\u06dd\u0661", // Arabic end of ayah
+		"❤\ufe0f",      // emoji presentation
+		"葛\U000e0100",  // ideographic variation sequence
+		"\u1820\u180b", // Mongolian free variation selector
+	} {
+		require.Equal(t, text, Clean(text))
+	}
+}
+
 // ZWNJ and ZWJ stay: emoji sequences and several scripts need them.
 func TestCleanKeepsJoinersAndPlainText(t *testing.T) {
 	for _, text := range []string{
