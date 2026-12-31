@@ -853,6 +853,15 @@ func TestCandidateDropsABidiOverride(t *testing.T) {
 	require.Equal(t, []string{"Presse"}, folders)
 }
 
+// An invisible character makes a folder look like another one, so a value
+// holding one is not offered either.
+func TestCandidateDropsAnInvisibleCharacter(t *testing.T) {
+	for _, value := range []string{"Pre\u00adsse", "Presse\u3164", "Presse\U000e0041"} {
+		_, ok := candidate(value, "")
+		require.False(t, ok, "%q was offered", value)
+	}
+}
+
 // Without a command separator, parentheses, quotes and spaces cannot run
 // anything, and a folder like "Sommerfest (2026)" is a name people really use.
 func TestCandidateOffersNamesWithoutCommandSyntax(t *testing.T) {
